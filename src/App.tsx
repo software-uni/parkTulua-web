@@ -7,6 +7,7 @@ import { PublicOnly, RequirePlatformAdmin, RequireRole, RequireStaff } from './f
 import AppShell from './features/shell/AppShell'
 import { ADMINISTRACION, OPERACION, ROLES_ADMINISTRACION } from './features/shell/navigation'
 import PlaceholderPage from './features/shell/PlaceholderPage'
+import { DashboardPage } from './features/dashboard/pages/DashboardPage'
 import { usuariosRoutes } from './features/usuarios/routes'
 
 const queryClient = new QueryClient()
@@ -52,7 +53,7 @@ const rutas: RouteObject[] = [
       {
         element: <AppShell />,
         children: [
-          { index: true, element: <PlaceholderPage /> },
+          { index: true, element: <DashboardPage /> },
           ...rutasOperacion,
           { element: <RequireRole roles={ROLES_ADMINISTRACION} />, children: rutasAdministracion },
         ],
