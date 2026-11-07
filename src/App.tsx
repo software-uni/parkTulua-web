@@ -8,6 +8,7 @@ import AppShell from './features/shell/AppShell'
 import { ADMINISTRACION, OPERACION, ROLES_ADMINISTRACION } from './features/shell/navigation'
 import PlaceholderPage from './features/shell/PlaceholderPage'
 import { usuariosRoutes } from './features/usuarios/routes'
+import { configuracionRoutes } from './features/configuracion/routes'
 
 const queryClient = new QueryClient()
 
@@ -20,9 +21,10 @@ const rutasOperacion: RouteObject[] = OPERACION.filter(({ to }) => to !== '/').m
   element: <PlaceholderPage />,
 }))
 
-const rutasAdministracion: RouteObject[] = [
+ const rutasAdministracion: RouteObject[] = [
   usuariosRoutes,
-  ...ADMINISTRACION.filter(({ to }) => to !== '/usuarios').map(({ to }) => ({
+  configuracionRoutes,
+  ...ADMINISTRACION.filter(({ to }) => to !== '/usuarios' && to !== '/configuracion').map(({ to }) => ({
     path: to,
     element: <PlaceholderPage />,
   })),
