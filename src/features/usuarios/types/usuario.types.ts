@@ -40,6 +40,12 @@ export interface NuevoUsuarioInput {
   rol: RolAsignable;
 }
 
+export interface ActualizarAsignacionInput {
+  asignacionId: string;
+  rol: RolAsignable;
+  estado: EstadoAsignacion;
+}
+
 export interface NuevoUsuarioResultado {
   asignacionId: string;
   /** false si la asignación se creó pero la invitación por correo falló (se puede reintentar). */
@@ -75,7 +81,9 @@ export type UsuariosErrorCode =
   | 'sin_permiso'
   | 'asignacion_duplicada'
   | 'datos_invalidos'
-  | 'desconocido';
+  | 'desconocido'
+  | 'propietario_no_editable';
+
 
 export class UsuariosApiError extends Error {
   readonly code: UsuariosErrorCode;
