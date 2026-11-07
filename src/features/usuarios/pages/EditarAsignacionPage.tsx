@@ -171,6 +171,9 @@ function FormularioAsignacion({ asignacion }: { asignacion: AsignacionConUsuario
                 subtitulo={`Estos son los permisos habituales del rol ${ETIQUETA_ROL[rolElegido]}. Son de referencia: por ahora no se editan uno a uno.`}
             >
                 <PermisosReferencia rol={rolElegido} />
+                <p className="text-[13px] text-neutro-600 mt-4">
+                    Recuerda: la seguridad real la imponen las reglas de la base de datos, no esta pantalla.
+                </p>
             </Tarjeta>
 
             {errorGeneral && (
