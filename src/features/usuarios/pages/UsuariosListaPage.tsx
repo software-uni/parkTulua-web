@@ -23,6 +23,15 @@ function leerAviso(estado: unknown): AvisoCreacion | null {
   return { nombre, invitacionEnviada };
 }
 
+/** Aviso al volver de la pantalla de edición: solo se usa el nombre de la persona. */
+function leerAvisoEdicion(estado: unknown): string | null {
+  if (typeof estado !== 'object' || estado === null || !('avisoEdicion' in estado)) return null;
+  const aviso = (estado as { avisoEdicion: unknown }).avisoEdicion;
+  if (typeof aviso !== 'object' || aviso === null) return null;
+  const { nombre } = aviso as { nombre?: unknown };
+  return typeof nombre === 'string' ? nombre : null;
+}
+
 export function UsuariosListaPage() {
   const location = useLocation();
   const contexto = useContextoAdmin();
@@ -30,6 +39,7 @@ export function UsuariosListaPage() {
   const [filtro, setFiltro] = useState<FiltroEstado>('todos');
   const [avisoCerrado, setAvisoCerrado] = useState(false);
   const aviso = avisoCerrado ? null : leerAviso(location.state);
+  const nombreEditado = avisoCerrado ? null : leerAvisoEdicion(location.state);
 
   const lista = asignaciones.data;
   const conteos = useMemo<Record<FiltroEstado, number>>(
@@ -97,6 +107,22 @@ export function UsuariosListaPage() {
           Nuevo usuario
         </Link>
       </header>
+
+      {nombreEditado && (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-card bg-estado-disponible-bg px-4 py-3 text-sm text-estado-disponible-texto"
+        >
+          <p className="flex-1">Guardamos los cambios de {nombreEditado}.</p>
+          <button
+            type="button"
+            onClick={() => setAvisoCerrado(true)}
+            className="font-semibold underline underline-offset-2"
+          >
+            Cerrar
+          </button>
+        </div>
+      )}
 
       {aviso && (
         <div

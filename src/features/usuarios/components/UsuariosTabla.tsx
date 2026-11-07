@@ -1,4 +1,5 @@
-import { Lock } from 'lucide-react';
+import { Link } from 'react-router';
+import { Lock, Pencil } from 'lucide-react';
 import { EstadoChip } from './EstadoChip';
 import { RolChip } from './RolChip';
 import { UsuarioAvatar } from './UsuarioAvatar';
@@ -50,12 +51,19 @@ export function UsuariosTabla({ asignaciones, usuarioActualId }: Props) {
                   <EstadoChip estado={asignacion.estado} />
                 </td>
                 <td className="py-3.5 text-right">
-                  {/* «Editar permisos» no tiene diseño ni decisión todavía (P-1 / UNI-42, D-ER3-12). */}
-                  {esPropietario && (
+                  {esPropietario ? (
                     <span className="inline-flex items-center gap-1.5 text-[13px] text-neutro-600">
                       <Lock aria-hidden="true" className="size-4" />
                       No se puede editar
                     </span>
+                  ) : (
+                    <Link
+                      to={`${asignacion.id}/editar`}
+                      className="inline-flex items-center gap-1.5 rounded-btn bg-marca-claro px-3.5 py-2 text-[13px] font-semibold text-marca-primario transition-colors hover:bg-marca-claro/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca-primario"
+                    >
+                      <Pencil aria-hidden="true" className="size-4" />
+                      Editar permisos
+                    </Link>
                   )}
                 </td>
               </tr>
