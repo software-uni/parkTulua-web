@@ -9,6 +9,8 @@ import { ADMINISTRACION, OPERACION, ROLES_ADMINISTRACION } from './features/shel
 import PlaceholderPage from './features/shell/PlaceholderPage'
 import { usuariosRoutes } from './features/usuarios/routes'
 import { configuracionRoutes } from './features/configuracion/routes'
+import { parqueaderoRoutes } from './features/parqueadero/routes'
+import { Toaster } from 'sonner'
 
 const queryClient = new QueryClient()
 
@@ -21,10 +23,13 @@ const rutasOperacion: RouteObject[] = OPERACION.filter(({ to }) => to !== '/').m
   element: <PlaceholderPage />,
 }))
 
- const rutasAdministracion: RouteObject[] = [
+  const rutasAdministracion: RouteObject[] = [
   usuariosRoutes,
   configuracionRoutes,
-  ...ADMINISTRACION.filter(({ to }) => to !== '/usuarios' && to !== '/configuracion').map(({ to }) => ({
+  parqueaderoRoutes,
+  ...ADMINISTRACION.filter(
+    ({ to }) => to !== '/usuarios' && to !== '/configuracion' && to !== '/perfil',
+  ).map(({ to }) => ({
     path: to,
     element: <PlaceholderPage />,
   })),
@@ -75,6 +80,7 @@ export default function App() {
         <AuthProvider>
           <Rutas />
         </AuthProvider>
+        <Toaster richColors closeButton position="top-right" />
       </BrowserRouter>
     </QueryClientProvider>
   )
