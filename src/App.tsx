@@ -9,7 +9,9 @@ import { ADMINISTRACION, OPERACION, ROLES_ADMINISTRACION } from './features/shel
 import PlaceholderPage from './features/shell/PlaceholderPage'
 import { usuariosRoutes } from './features/usuarios/routes'
 import { catalogoRoutes } from './features/catalogo/routes'
-
+import { parqueaderoRoutes } from './features/parqueadero/routes'
+import { Toaster } from 'sonner'
+ 
 const queryClient = new QueryClient()
 
 // Carga diferida (lazy load): El código del panel solo se descarga si alguien entra a /plataforma
@@ -21,10 +23,13 @@ const rutasOperacion: RouteObject[] = OPERACION.filter(({ to }) => to !== '/').m
   element: <PlaceholderPage />,
 }))
 
- const rutasAdministracion: RouteObject[] = [
+  const rutasAdministracion: RouteObject[] = [
   usuariosRoutes,
   catalogoRoutes,
-  ...ADMINISTRACION.filter(({ to }) => to !== '/usuarios' && to !== '/catalogo').map(({ to }) => ({
+  parqueaderoRoutes,
+  ...ADMINISTRACION.filter(
+    ({ to }) => to !== '/usuarios' && to !== '/catalogo' && to !== '/perfil',
+  ).map(({ to }) => ({
     path: to,
     element: <PlaceholderPage />,
   })),
@@ -75,6 +80,7 @@ export default function App() {
         <AuthProvider>
           <Rutas />
         </AuthProvider>
+        <Toaster richColors closeButton position="top-right" />
       </BrowserRouter>
     </QueryClientProvider>
   )
