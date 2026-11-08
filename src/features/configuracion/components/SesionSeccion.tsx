@@ -1,4 +1,4 @@
-import { useState } from 'react';
+ import { useState } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { tieneContrasena } from '../../auth/lib/proveedores';
@@ -9,10 +9,8 @@ const BOTON =
   'inline-flex shrink-0 items-center justify-center gap-2 rounded-[12px] border border-neutro-300 bg-neutro-0 px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-neutro-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca-primario disabled:cursor-wait disabled:opacity-60';
 
 export function SesionSeccion() {
-  const { user, resetPassword, signOut } = useAuth();
+  const { user, resetPassword } = useAuth();
   const [envio, setEnvio] = useState<EstadoEnvio>('inactivo');
-  const [saliendo, setSaliendo] = useState(false);
-  const [errorSalida, setErrorSalida] = useState(false);
 
   const correo = user?.email ?? '';
   const puedeCambiar = tieneContrasena(user) && correo !== '';
@@ -25,19 +23,6 @@ export function SesionSeccion() {
     } catch (error) {
       console.error('No se pudo enviar el correo de restablecimiento', error);
       setEnvio('error');
-    }
-  }
-
-  async function cerrarSesion() {
-    setSaliendo(true);
-    setErrorSalida(false);
-    try {
-      // Al quedar la sesión en 'out', el guard de rutas redirige al inicio de sesión.
-      await signOut();
-    } catch (error) {
-      console.error('No se pudo cerrar la sesión', error);
-      setErrorSalida(true);
-      setSaliendo(false);
     }
   }
 
@@ -82,29 +67,6 @@ export function SesionSeccion() {
       {envio === 'error' && (
         <p role="alert" className="rounded-card bg-estado-lleno-bg px-4 py-3 text-sm text-estado-lleno-texto">
           No pudimos enviar el correo. Inténtalo de nuevo en unos segundos.
-        </p>
-      )}
-
-      <hr className="border-neutro-300/70" />
-
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-[15px] font-semibold text-neutro-900">Cerrar sesión</p>
-          <p className="text-[13px] text-neutro-600">Saldrás del panel en este dispositivo.</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => void cerrarSesion()}
-          disabled={saliendo}
-          className={`${BOTON} text-estado-lleno`}
-        >
-          {saliendo && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
-          {saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'}
-        </button>
-      </div>
-      {errorSalida && (
-        <p role="alert" className="rounded-card bg-estado-lleno-bg px-4 py-3 text-sm text-estado-lleno-texto">
-          No se pudo cerrar la sesión. Inténtalo de nuevo.
         </p>
       )}
     </section>
