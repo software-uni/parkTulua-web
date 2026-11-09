@@ -1,7 +1,13 @@
-import { cn } from '../../../core/lib/cn';
-import { ETIQUETA_ESTADO, type EstadoAsignacion } from '../types/usuario.types';
+ import { cn } from '../../core/lib/cn';
 
-const ESTILOS: Record<EstadoAsignacion, { chip: string; punto: string }> = {
+export type EstadoActivo = 'activo' | 'inactivo';
+
+const ETIQUETA: Record<EstadoActivo, string> = {
+  activo: 'Activo',
+  inactivo: 'Inactivo',
+};
+
+const ESTILOS: Record<EstadoActivo, { chip: string; punto: string }> = {
   activo: {
     chip: 'bg-estado-disponible-bg text-estado-disponible-texto',
     punto: 'bg-estado-disponible',
@@ -9,7 +15,7 @@ const ESTILOS: Record<EstadoAsignacion, { chip: string; punto: string }> = {
   inactivo: { chip: 'bg-[#f0eff6] text-neutro-600', punto: 'bg-neutro-600/50' },
 };
 
-export function EstadoChip({ estado }: { estado: EstadoAsignacion }) {
+export function EstadoChip({ estado }: { estado: EstadoActivo }) {
   const estilo = ESTILOS[estado];
   return (
     <span
@@ -19,7 +25,7 @@ export function EstadoChip({ estado }: { estado: EstadoAsignacion }) {
       )}
     >
       <span aria-hidden="true" className={cn('size-1.5 rounded-chip', estilo.punto)} />
-      {ETIQUETA_ESTADO[estado]}
+      {ETIQUETA[estado]}
     </span>
   );
 }

@@ -1,15 +1,21 @@
-import { useMemo, useState } from 'react';
+ import { useMemo, useState } from 'react';
 import { mensajeDeError } from '../../../core/lib/mensajeDeError';
-import { EstadoVacio } from '../../usuarios/components/EstadoVacio';
-import { FiltrosEstado } from '../../usuarios/components/FiltrosEstado';
-import { useContextoAdmin } from '../../usuarios/hooks/useUsuarios';
-import type { FiltroEstado } from '../../usuarios/types/usuario.types';
+import { EstadoVacio } from '../../../shared/components/EstadoVacio';
+import { FiltrosEstado, type OpcionFiltro } from '../../../shared/components/FiltrosEstado';
+import { useAuth } from '../../auth/hooks/useAuth';
 import { NuevoServicioBoton } from '../components/NuevoServicioBoton';
 import { ServiciosTabla } from '../components/ServiciosTabla';
 import { useServicios } from '../hooks/useServicios';
+import type { FiltroEstadoServicio } from '../types/catalogo.types';
 import type { Servicio } from '../types/servicio.types';
 
-const MENSAJE_VACIO: Record<FiltroEstado, { titulo: string; descripcion: string }> = {
+const OPCIONES_FILTRO: ReadonlyArray<OpcionFiltro<FiltroEstadoServicio>> = [
+  { valor: 'todos', etiqueta: 'Todos' },
+  { valor: 'activo', etiqueta: 'Activos' },
+  { valor: 'inactivo', etiqueta: 'Inactivos' },
+];
+
+const MENSAJE_VACIO: Record<FiltroEstadoServicio, { titulo: string; descripcion: string }> = {
   todos: {
     titulo: 'Aún no hay servicios',
     descripcion: 'Cuando haya servicios en el catálogo, aparecerán aquí.',
@@ -24,18 +30,19 @@ const MENSAJE_VACIO: Record<FiltroEstado, { titulo: string; descripcion: string 
   },
 };
 
-function coincide(servicio: Servicio, filtro: FiltroEstado): boolean {
+function coincide(servicio: Servicio, filtro: FiltroEstadoServicio): boolean {
   if (filtro === 'todos') return true;
   return filtro === 'activo' ? servicio.activo : !servicio.activo;
 }
 
 export function CatalogoPage() {
-  const contexto = useContextoAdmin();
-  const servicios = useServicios(contexto.data?.parqueaderoId);
-  const [filtro, setFiltro] = useState<FiltroEstado>('todos');
+  const { access } = useAuth();
+  const parqueaderoId = access?.activa.parqueaderoId;
+  const servicios = useServicios(parqueaderoId);
+  const [filtro, setFiltro] = useState<FiltroEstadoServicio>('todos');
 
   const lista = servicios.data;
-  const conteos = useMemo<Record<FiltroEstado, number>>(
+  const conteos = useMemo<Record<FiltroEstadoServicio, number>>(
     () => ({
       todos: lista?.length ?? 0,
       activo: lista?.filter((s) => s.activo).length ?? 0,
@@ -49,17 +56,16 @@ export function CatalogoPage() {
   );
 
   function renderContenido() {
-    if (contexto.isError) {
+    if (!parqueaderoId) {
       return (
         <EstadoVacio
           tono="error"
-          titulo="No pudimos cargar tu parqueadero"
-          descripcion={mensajeDeError(contexto.error, 'Intenta de nuevo en unos segundos.')}
-          accion={<BotonReintentar onClick={() => void contexto.refetch()} />}
+          titulo="No encontramos tu parqueadero"
+          descripcion="Cierra sesión y vuelve a ingresar."
         />
       );
     }
-    if (contexto.isPending || servicios.isPending) {
+    if (servicios.isPending) {
       return <EstadoVacio titulo="Cargando servicios…" />;
     }
     if (servicios.isError) {
@@ -88,10 +94,15 @@ export function CatalogoPage() {
             Servicios complementarios de tu parqueadero, con su precio y duración.
           </p>
         </div>
-        {contexto.data && <NuevoServicioBoton parqueaderoId={contexto.data.parqueaderoId} />}
+        {parqueaderoId && <NuevoServicioBoton parqueaderoId={parqueaderoId} />}
       </header>
 
-      <FiltrosEstado valor={filtro} onChange={setFiltro} conteos={conteos} />
+      <FiltrosEstado
+        valor={filtro}
+        onChange={setFiltro}
+        opciones={OPCIONES_FILTRO}
+        conteos={conteos}
+      />
       {renderContenido()}
     </section>
   );

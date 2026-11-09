@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { EstadoChip } from '../../usuarios/components/EstadoChip';
+import { EstadoChip } from '../../../shared/components/EstadoChip';
 import { useCambiarEstadoServicio } from '../hooks/useCambiarEstadoServicio';
 import { formatearDuracion, formatearPrecio } from '../lib/formatos';
 import type { Servicio } from '../types/servicio.types';

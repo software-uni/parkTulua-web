@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ChevronLeft } from 'lucide-react';
 import { mensajeDeError } from '../../../core/lib/mensajeDeError';
 import { useAuth } from '../../auth';
-import { EstadoVacio } from '../components/EstadoVacio';
+import { EstadoVacio } from '../../../shared/components/EstadoVacio';
 import { InterruptorAcceso } from '../components/InterruptorAcceso';
 import { PermisosReferencia } from '../components/PermisosReferencia';
 import { RolSelector } from '../components/RolSelector';
