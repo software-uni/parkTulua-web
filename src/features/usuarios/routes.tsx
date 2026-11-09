@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router';
+import { EditarAsignacionPage } from './pages/EditarAsignacionPage';
 import { NuevoUsuarioPage } from './pages/NuevoUsuarioPage';
 import { UsuariosListaPage } from './pages/UsuariosListaPage';
 
@@ -11,5 +12,6 @@ export const usuariosRoutes: RouteObject = {
   children: [
     { index: true, element: <UsuariosListaPage /> },
     { path: 'nuevo', element: <NuevoUsuarioPage /> },
+    { path: ':asignacionId/editar', element: <EditarAsignacionPage /> },
   ],
 };

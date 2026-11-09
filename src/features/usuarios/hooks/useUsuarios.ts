@@ -1,10 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { crearUsuario, listarAsignaciones, obtenerContextoAdmin } from '../api/usuariosApi';
-import { UsuariosApiError, type NuevoUsuarioInput } from '../types/usuario.types';
+import {
+  actualizarAsignacion,
+  crearUsuario,
+  listarAsignaciones,
+  obtenerAsignacion,
+  obtenerContextoAdmin,
+} from '../api/usuariosApi';
+import {
+  UsuariosApiError,
+  type ActualizarAsignacionInput,
+  type NuevoUsuarioInput,
+} from '../types/usuario.types';
 
 export const usuariosKeys = {
   contexto: ['usuarios', 'contexto'] as const,
   asignaciones: (parqueaderoId: string) => ['usuarios', 'asignaciones', parqueaderoId] as const,
+  asignacion: (asignacionId: string) => ['usuarios', 'asignacion', asignacionId] as const,
 };
 
 /** No reintenta errores que no se resuelven reintentando (sin permiso / sin parqueadero). */
@@ -42,5 +53,23 @@ export function useCrearUsuario() {
     mutationFn: (input: NuevoUsuarioInput) => crearUsuario(input),
     onSuccess: (_resultado, input) =>
       queryClient.invalidateQueries({ queryKey: usuariosKeys.asignaciones(input.parqueaderoId) }),
+  });
+}
+
+export function useAsignacion(asignacionId: string | undefined) {
+  return useQuery({
+    queryKey: usuariosKeys.asignacion(asignacionId ?? ''),
+    queryFn: () => obtenerAsignacion(asignacionId as string),
+    enabled: Boolean(asignacionId),
+    retry: reintentar,
+  });
+}
+
+export function useActualizarAsignacion() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: ActualizarAsignacionInput) => actualizarAsignacion(input),
+    // Refresca la lista y la pantalla de edición para que muestren el rol y estado nuevos.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['usuarios'] }),
   });
 }

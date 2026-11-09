@@ -1,9 +1,10 @@
- import { supabase } from '../../../core/supabase/supabaseClient';
+import { supabase } from '../../../core/supabase/supabaseClient';
 import { auth } from '../../../core/firebase/firebaseClient';
 import {
   UsuariosApiError,
   esEstadoAsignacion,
   esRolPersonal,
+  type ActualizarAsignacionInput,
   type AsignacionConUsuario,
   type ContextoAdmin,
   type NuevoUsuarioInput,
@@ -36,14 +37,18 @@ function traducirError(error: PostgrestLikeError, mensajePorDefecto: string): Us
       return new UsuariosApiError('datos_invalidos', 'Revisa los datos ingresados.', {
         cause: error,
       });
+    case 'P0001':
+      return error.message.includes('propietario_no_editable')
+        ? new UsuariosApiError('propietario_no_editable', 'El propietario no se puede editar.', {
+            cause: error,
+          })
+        : new UsuariosApiError('desconocido', mensajePorDefecto, { cause: error });
     default:
       return new UsuariosApiError('desconocido', mensajePorDefecto, { cause: error });
   }
 }
 
-
-
- /**
+/**
  * Parqueadero que administra la persona autenticada: su primera asignación activa
  * con rol propietario. Se filtra por su UID de Firebase porque la política
  * asignacion_select_equipo deja ver también las asignaciones del resto del equipo.
@@ -167,4 +172,41 @@ export async function crearUsuario(input: NuevoUsuarioInput): Promise<NuevoUsuar
     }
     throw new UsuariosApiError('desconocido', 'No se pudo crear el usuario.', { cause: error });
   }
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Una asignación con los datos de la persona. Devuelve null si no existe o no la puede ver quien consulta. */
+export async function obtenerAsignacion(asignacionId: string): Promise<AsignacionConUsuario | null> {
+  if (!UUID.test(asignacionId)) return null;
+
+  const { data, error } = await supabase
+    .from('asignacion_parqueadero')
+    .select('id, usuario_id, parqueadero_id, rol, estado, created_at, usuario ( nombre_completo, correo )')
+    .eq('id', asignacionId)
+    .maybeSingle();
+
+  if (error) throw traducirError(error, 'No se pudieron cargar los datos de la persona.');
+  if (!data || !esRolPersonal(data.rol) || !esEstadoAsignacion(data.estado)) return null;
+
+  return {
+    id: data.id,
+    usuarioId: data.usuario_id,
+    parqueaderoId: data.parqueadero_id,
+    rol: data.rol,
+    estado: data.estado,
+    creadoEn: data.created_at,
+    nombreCompleto: data.usuario?.nombre_completo?.trim() || 'Sin nombre',
+    correo: data.usuario?.correo ?? '',
+  };
+}
+
+/** Cambia el rol y el estado de acceso de una persona del personal. El propietario no se puede editar. */
+export async function actualizarAsignacion(input: ActualizarAsignacionInput): Promise<void> {
+  const { error } = await supabase.rpc('actualizar_asignacion_personal', {
+    p_asignacion_id: input.asignacionId,
+    p_rol: input.rol,
+    p_estado: input.estado,
+  });
+  if (error) throw traducirError(error, 'No se pudieron guardar los cambios.');
 }

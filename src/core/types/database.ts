@@ -749,6 +749,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      actualizar_asignacion_personal: {
+        Args: { p_asignacion_id: string; p_estado: string; p_rol: string }
+        Returns: undefined
+      }
        actualizar_parqueadero: {
         Args: {
           p_direccion: string
