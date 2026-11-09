@@ -1,0 +1,1 @@
+export { configuracionRoutes } from './routes';

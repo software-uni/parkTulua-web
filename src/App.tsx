@@ -7,8 +7,13 @@ import { PublicOnly, RequirePlatformAdmin, RequireRole, RequireStaff } from './f
 import AppShell from './features/shell/AppShell'
 import { ADMINISTRACION, OPERACION, ROLES_ADMINISTRACION } from './features/shell/navigation'
 import PlaceholderPage from './features/shell/PlaceholderPage'
+import { DashboardPage } from './features/dashboard/pages/DashboardPage'
 import { usuariosRoutes } from './features/usuarios/routes'
-
+import { configuracionRoutes } from './features/configuracion/routes'
+import { catalogoRoutes } from './features/catalogo/routes'
+import { parqueaderoRoutes } from './features/parqueadero/routes'
+import { Toaster } from 'sonner'
+ 
 const queryClient = new QueryClient()
 
 // Carga diferida (lazy load): El código del panel solo se descarga si alguien entra a /plataforma
@@ -20,9 +25,15 @@ const rutasOperacion: RouteObject[] = OPERACION.filter(({ to }) => to !== '/').m
   element: <PlaceholderPage />,
 }))
 
-const rutasAdministracion: RouteObject[] = [
+   const rutasAdministracion: RouteObject[] = [
   usuariosRoutes,
-  ...ADMINISTRACION.filter(({ to }) => to !== '/usuarios').map(({ to }) => ({
+  catalogoRoutes,
+  configuracionRoutes,
+  parqueaderoRoutes,
+  ...ADMINISTRACION.filter(
+    ({ to }) =>
+      to !== '/usuarios' && to !== '/catalogo' && to !== '/configuracion' && to !== '/perfil',
+  ).map(({ to }) => ({
     path: to,
     element: <PlaceholderPage />,
   })),
@@ -52,7 +63,7 @@ const rutas: RouteObject[] = [
       {
         element: <AppShell />,
         children: [
-          { index: true, element: <PlaceholderPage /> },
+          { index: true, element: <DashboardPage /> },
           ...rutasOperacion,
           { element: <RequireRole roles={ROLES_ADMINISTRACION} />, children: rutasAdministracion },
         ],
@@ -73,6 +84,7 @@ export default function App() {
         <AuthProvider>
           <Rutas />
         </AuthProvider>
+        <Toaster richColors closeButton position="top-right" />
       </BrowserRouter>
     </QueryClientProvider>
   )

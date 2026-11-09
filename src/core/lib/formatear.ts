@@ -1,0 +1,36 @@
+const PESOS = new Intl.NumberFormat('es-CO', {
+    style: 'currency',
+    currency: 'COP',
+    maximumFractionDigits: 0,
+});
+const HORA = new Intl.DateTimeFormat('es-CO', { hour: 'numeric', minute: '2-digit', hour12: true });
+const FECHA_HORA = new Intl.DateTimeFormat('es-CO', {
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+});
+
+/** 486000 → «$ 486.000» */
+export function formatearPesos(valor: number): string {
+    return PESOS.format(valor);
+}
+
+/** ISO → «8:15 a. m.» */
+export function formatearHora(iso: string): string {
+    return HORA.format(new Date(iso));
+}
+
+/** ISO → «30 sept, 10:12 a. m.» */
+export function formatearFechaHora(iso: string): string {
+    return FECHA_HORA.format(new Date(iso));
+}
+
+/** Inicio (00:00 local) del día que está `desfase` días de hoy: 0 = hoy, -1 = ayer, 1 = mañana. */
+export function inicioDelDia(desfase = 0): Date {
+    const fecha = new Date();
+    fecha.setHours(0, 0, 0, 0);
+    fecha.setDate(fecha.getDate() + desfase);
+    return fecha;
+}
