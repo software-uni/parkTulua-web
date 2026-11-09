@@ -9,6 +9,7 @@ import { ADMINISTRACION, OPERACION, ROLES_ADMINISTRACION } from './features/shel
 import PlaceholderPage from './features/shell/PlaceholderPage'
 import { DashboardPage } from './features/dashboard/pages/DashboardPage'
 import { usuariosRoutes } from './features/usuarios/routes'
+import { configuracionRoutes } from './features/configuracion/routes'
 import { catalogoRoutes } from './features/catalogo/routes'
 import { parqueaderoRoutes } from './features/parqueadero/routes'
 import { Toaster } from 'sonner'
@@ -24,12 +25,14 @@ const rutasOperacion: RouteObject[] = OPERACION.filter(({ to }) => to !== '/').m
   element: <PlaceholderPage />,
 }))
 
-  const rutasAdministracion: RouteObject[] = [
+   const rutasAdministracion: RouteObject[] = [
   usuariosRoutes,
   catalogoRoutes,
+  configuracionRoutes,
   parqueaderoRoutes,
   ...ADMINISTRACION.filter(
-    ({ to }) => to !== '/usuarios' && to !== '/catalogo' && to !== '/perfil',
+    ({ to }) =>
+      to !== '/usuarios' && to !== '/catalogo' && to !== '/configuracion' && to !== '/perfil',
   ).map(({ to }) => ({
     path: to,
     element: <PlaceholderPage />,
