@@ -46,6 +46,13 @@ export class ServicioSinPermisoError extends Error {
   }
 }
 
+/** Traduce los errores de escritura de Supabase a errores que la pantalla entiende. */
+function errorDeEscritura(error: { code?: string }, mensaje: string): Error {
+  // 42501 = permission denied: falta el permiso (GRANT) o la política RLS de escritura.
+  if (error.code === '42501') return new ServicioSinPermisoError();
+  return new Error(mensaje, { cause: error });
+}
+
 /**
  * Activa o desactiva un servicio. Nunca se elimina (R-25): un servicio con solicitudes
  * conserva su historial y solo deja de ofrecerse a los conductores.
@@ -57,18 +64,59 @@ export async function cambiarEstadoServicio(id: string, activo: boolean): Promis
     .eq('id', id)
     .select(COLUMNAS);
 
-  if (error) {
-    // 42501 = permission denied: al rol no se le ha dado permiso de UPDATE (GRANT) en `servicio`.
-    if (error.code === '42501') {
-      throw new ServicioSinPermisoError();
-    }
-    throw new Error('No se pudo actualizar el servicio.', { cause: error });
-  }
+  if (error) throw errorDeEscritura(error, 'No se pudo actualizar el servicio.');
 
   // Con permiso de tabla pero sin política RLS de UPDATE, Supabase no da error: devuelve 0 filas.
-  if (!data || data.length === 0) {
-    throw new ServicioSinPermisoError();
-  }
+  if (!data || data.length === 0) throw new ServicioSinPermisoError();
+
+  return aServicio(data[0]);
+}
+
+export interface DatosServicio {
+  nombre: string;
+  precio: number;
+  duracionMin: number;
+}
+
+/** Crea un servicio nuevo (queda activo). */
+export async function crearServicio(
+  parqueaderoId: string,
+  datos: DatosServicio,
+): Promise<Servicio> {
+  const { data, error } = await supabase
+    .from('servicio')
+    .insert({
+      parqueadero_id: parqueaderoId,
+      nombre: datos.nombre.trim(),
+      precio: datos.precio,
+      duracion_estimada_min: datos.duracionMin,
+      activo: true,
+    })
+    .select(COLUMNAS);
+
+  if (error) throw errorDeEscritura(error, 'No se pudo crear el servicio.');
+  if (!data || data.length === 0) throw new ServicioSinPermisoError();
+
+  return aServicio(data[0]);
+}
+
+/**
+ * Edita nombre, precio y duración. Cambiar el precio no altera las solicitudes existentes:
+ * cada una guarda su propio `precio_pactado` en servicio_solicitado.
+ */
+export async function editarServicio(id: string, datos: DatosServicio): Promise<Servicio> {
+  const { data, error } = await supabase
+    .from('servicio')
+    .update({
+      nombre: datos.nombre.trim(),
+      precio: datos.precio,
+      duracion_estimada_min: datos.duracionMin,
+    })
+    .eq('id', id)
+    .select(COLUMNAS);
+
+  if (error) throw errorDeEscritura(error, 'No se pudo guardar el servicio.');
+  if (!data || data.length === 0) throw new ServicioSinPermisoError();
 
   return aServicio(data[0]);
 }

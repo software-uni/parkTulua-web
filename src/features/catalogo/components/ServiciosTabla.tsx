@@ -4,9 +4,11 @@ import { useCambiarEstadoServicio } from '../hooks/useCambiarEstadoServicio';
 import { formatearDuracion, formatearPrecio } from '../lib/formatos';
 import type { Servicio } from '../types/servicio.types';
 import { ConfirmarCambioEstado } from './ConfirmarCambioEstado';
+import { FormularioServicio } from './FormularioServicio';
 
 export function ServiciosTabla({ servicios }: { servicios: Servicio[] }) {
   const [pendiente, setPendiente] = useState<Servicio | null>(null);
+  const [editando, setEditando] = useState<Servicio | null>(null);
   const cambiarEstado = useCambiarEstadoServicio();
 
   function cerrar() {
@@ -29,7 +31,7 @@ export function ServiciosTabla({ servicios }: { servicios: Servicio[] }) {
               <th scope="col" className="w-[180px] py-2.5 font-medium">Duración estimada</th>
               <th scope="col" className="w-[140px] py-2.5 font-medium">Precio</th>
               <th scope="col" className="w-[130px] py-2.5 font-medium">Estado</th>
-              <th scope="col" className="w-[130px] py-2.5 text-right font-medium">
+              <th scope="col" className="w-[220px] py-2.5 text-right font-medium">
                 <span className="sr-only">Acciones</span>
               </th>
             </tr>
@@ -50,6 +52,14 @@ export function ServiciosTabla({ servicios }: { servicios: Servicio[] }) {
                 <td className="py-3.5 text-right">
                   <button
                     type="button"
+                    onClick={() => setEditando(servicio)}
+                    aria-label={`Editar ${servicio.nombre}`}
+                    className="mr-2 rounded-lg border border-neutro-300 px-3 py-1.5 text-[13px] font-semibold text-neutro-900 hover:border-[#6d5bd0] hover:text-[#6d5bd0]"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setPendiente(servicio)}
                     aria-label={`${servicio.activo ? 'Desactivar' : 'Activar'} ${servicio.nombre}`}
                     className="rounded-lg border border-neutro-300 px-3 py-1.5 text-[13px] font-semibold text-neutro-900 hover:border-[#6d5bd0] hover:text-[#6d5bd0]"
@@ -62,6 +72,13 @@ export function ServiciosTabla({ servicios }: { servicios: Servicio[] }) {
           </tbody>
         </table>
       </div>
+
+      <FormularioServicio
+        abierto={editando !== null}
+        parqueaderoId={editando?.parqueaderoId ?? ''}
+        servicio={editando}
+        onCerrar={() => setEditando(null)}
+      />
 
       <ConfirmarCambioEstado
         servicio={pendiente}
