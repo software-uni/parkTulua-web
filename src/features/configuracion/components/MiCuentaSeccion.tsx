@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { LoaderCircle } from 'lucide-react';
+import { toast } from 'sonner';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { cn } from '../../../core/lib/cn';
 import { guardarNombre, obtenerNombre } from '../api/miCuentaApi';
@@ -40,19 +41,38 @@ export function MiCuentaSeccion() {
   const hayCambios = nombre.trim() !== nombreGuardado.trim();
   const bloqueado = !user || cargando || errorCarga || estado === 'guardando';
 
+  function reintentar() {
+    toast.dismiss('mi-cuenta-load-error');
+    setErrorCarga(false);
+    setCargando(true);
+    setIntento((n) => n + 1);
+  }
+
   useEffect(() => {
     if (!user) return;
     let activo = true;
     obtenerNombre(user.uid)
       .then((n) => {
         if (!activo) return;
+        toast.dismiss('mi-cuenta-load-error');
         setNombreGuardado(n);
         setNombre(n);
         setErrorCarga(false);
       })
       .catch((e) => {
         console.error('No se pudo cargar el nombre', e);
-        if (activo) setErrorCarga(true);
+        if (activo) {
+          setErrorCarga(true);
+          toast.error('No pudimos cargar tu nombre.', {
+            id: 'mi-cuenta-load-error',
+            description: 'Reinténtalo para volver a consultar tu perfil.',
+            action: {
+              label: 'Reintentar',
+              onClick: reintentar,
+            },
+            duration: Number.POSITIVE_INFINITY,
+          });
+        }
       })
       .finally(() => {
         if (activo) setCargando(false);
@@ -62,13 +82,8 @@ export function MiCuentaSeccion() {
     };
   }, [user, intento]);
 
-  function reintentar() {
-    setErrorCarga(false);
-    setCargando(true);
-    setIntento((n) => n + 1);
-  }
-
   function cambiarNombre(valor: string) {
+    toast.dismiss('mi-cuenta-load-error');
     setNombre(valor);
     setEstado('inactivo');
     if (errorNombre) setErrorNombre(validarNombre(valor));
@@ -87,14 +102,23 @@ export function MiCuentaSeccion() {
     if (error || !user) return;
 
     setEstado('guardando');
+    toast.dismiss('mi-cuenta-save-error');
     try {
       await guardarNombre(user.uid, nombre.trim());
       setNombreGuardado(nombre.trim());
       setNombre(nombre.trim());
       setEstado('guardado');
+      toast.success('Tu nombre se actualizó.', {
+        id: 'mi-cuenta-save-success',
+        description: 'Los cambios quedaron guardados en tu perfil.',
+      });
     } catch (err) {
       console.error('No se pudo guardar el nombre', err);
       setEstado('error');
+      toast.error('No pudimos guardar el cambio.', {
+        id: 'mi-cuenta-save-error',
+        description: 'Inténtalo de nuevo en unos segundos.',
+      });
     }
   }
 
@@ -176,26 +200,8 @@ export function MiCuentaSeccion() {
         </div>
 
         {errorCarga && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-estado-lleno-bg px-4 py-3 text-sm text-estado-lleno-texto">
-            <p role="alert">No pudimos cargar tu nombre.</p>
-            <button
-              type="button"
-              onClick={reintentar}
-              className="rounded-btn px-2 py-1 font-semibold underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca-primario"
-            >
-              Reintentar
-            </button>
-          </div>
-        )}
-
-        {estado === 'guardado' && (
-          <p role="status" className="rounded-card bg-estado-disponible-bg px-4 py-3 text-sm text-estado-disponible-texto">
-            Tu nombre se actualizó.
-          </p>
-        )}
-        {estado === 'error' && (
-          <p role="alert" className="rounded-card bg-estado-lleno-bg px-4 py-3 text-sm text-estado-lleno-texto">
-            No pudimos guardar el cambio. Inténtalo de nuevo en unos segundos.
+          <p role="alert" className="text-[12px] text-estado-lleno-texto">
+            No pudimos cargar tu nombre. Reinténtalo desde el toast.
           </p>
         )}
       </form>
