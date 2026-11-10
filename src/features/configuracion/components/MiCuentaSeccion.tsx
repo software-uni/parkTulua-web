@@ -38,7 +38,7 @@ export function MiCuentaSeccion() {
 
   const correo = user?.email ?? '';
   const hayCambios = nombre.trim() !== nombreGuardado.trim();
-  const bloqueado = !user || cargando || estado === 'guardando';
+  const bloqueado = !user || cargando || errorCarga || estado === 'guardando';
 
   useEffect(() => {
     if (!user) return;
@@ -124,6 +124,11 @@ export function MiCuentaSeccion() {
               disabled={bloqueado}
               className={CAMPO}
             />
+            {cargando && user && (
+              <p role="status" className="text-[12px] text-neutro-600">
+                Cargando tu nombre…
+              </p>
+            )}
             {errorNombre && (
               <p id={`${idNombre}-error`} role="alert" className="text-[13px] text-estado-lleno-texto">
                 {errorNombre}
@@ -171,12 +176,13 @@ export function MiCuentaSeccion() {
         </div>
 
         {errorCarga && (
-          <div
-            role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-estado-lleno-bg px-4 py-3 text-sm text-estado-lleno-texto"
-          >
-            <span>No pudimos cargar tu nombre.</span>
-            <button type="button" onClick={reintentar} className="font-semibold underline">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-estado-lleno-bg px-4 py-3 text-sm text-estado-lleno-texto">
+            <p role="alert">No pudimos cargar tu nombre.</p>
+            <button
+              type="button"
+              onClick={reintentar}
+              className="rounded-btn px-2 py-1 font-semibold underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca-primario"
+            >
               Reintentar
             </button>
           </div>
