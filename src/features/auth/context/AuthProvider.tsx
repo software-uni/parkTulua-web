@@ -20,11 +20,38 @@ import {
 import type { Access, AuthContextValue, AuthStatus } from '../types/auth.types'
 import { AuthContext } from './authContext'
 
+const claveActivo = (uid: string) => `parktulua:parqueadero-activo:${uid}`
+
+function leerActivo(uid: string): string | null {
+  try {
+    return sessionStorage.getItem(claveActivo(uid))
+  } catch {
+    return null
+  }
+}
+
+function guardarActivo(uid: string, parqueaderoId: string) {
+  try {
+    sessionStorage.setItem(claveActivo(uid), parqueaderoId)
+  } catch {
+    // Sin almacenamiento disponible: la elección dura solo mientras la página siga abierta.
+  }
+}
+
+function olvidarActivo(uid: string) {
+  try {
+    sessionStorage.removeItem(claveActivo(uid))
+  } catch {
+    // Nada que limpiar.
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const [status, setStatus] = useState<AuthStatus>('loading')
   const [user, setUser] = useState<User | null>(null)
   const [access, setAccess] = useState<Access | null>(null)
+  const [activoId, setActivoId] = useState<string | null>(null)
   const [accessError, setAccessError] = useState<string | null>(null)
   const [esAdminPlataforma, setEsAdminPlataforma] = useState(false)
 
@@ -39,6 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!firebaseUser) {
         setUser(null)
         setAccess(null)
+        setActivoId(null)
         setEsAdminPlataforma(false)
         setStatus('out')
         return
@@ -62,6 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setAccessError(MENSAJE_SIN_ACCESO)
           setUser(firebaseUser)
           setAccess(null)
+          setActivoId(null)
           setEsAdminPlataforma(false)
           setStatus('out')
           return
@@ -69,6 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         setUser(firebaseUser)
         setAccess(acceso)
+        setActivoId(leerActivo(firebaseUser.uid))
         setEsAdminPlataforma(esAdmin)
         setStatus('in')
       } catch (error) {
@@ -125,15 +155,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     try {
+      if (user) olvidarActivo(user.uid)
       await firebaseSignOut(auth)
     } finally {
       queryClient.clear()
     }
-  }, [queryClient])
+  }, [queryClient, user])
+
+  // El acceso con la asignación activa ya resuelta: la elegida en el selector o, si no
+  // hay una válida (nunca eligió, o ya no tiene esa asignación), la primera.
+  const accessConActiva = useMemo<Access | null>(() => {
+    if (!access) return null
+    const elegida = access.asignaciones.find((a) => a.parqueaderoId === activoId)
+    return { asignaciones: access.asignaciones, activa: elegida ?? access.activa }
+  }, [access, activoId])
+
+  const cambiarParqueadero = useCallback(
+    (parqueaderoId: string) => {
+      if (!user || !access) return
+      if (!access.asignaciones.some((a) => a.parqueaderoId === parqueaderoId)) return
+      guardarActivo(user.uid, parqueaderoId)
+      setActivoId(parqueaderoId)
+    },
+    [user, access],
+  )
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, user, access, esAdminPlataforma, accessError, signInWithEmail, signInWithGoogle, resetPassword, signOut }),
-    [status, user, access, esAdminPlataforma, accessError, signInWithEmail, signInWithGoogle, resetPassword, signOut],
+    () => ({
+      status,
+      user,
+      access: accessConActiva,
+      esAdminPlataforma,
+      accessError,
+      signInWithEmail,
+      signInWithGoogle,
+      resetPassword,
+      signOut,
+      cambiarParqueadero,
+    }),
+    [
+      status,
+      user,
+      accessConActiva,
+      esAdminPlataforma,
+      accessError,
+      signInWithEmail,
+      signInWithGoogle,
+      resetPassword,
+      signOut,
+      cambiarParqueadero,
+    ],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
