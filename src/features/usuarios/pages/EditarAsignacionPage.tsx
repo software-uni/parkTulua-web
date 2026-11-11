@@ -4,8 +4,8 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ChevronLeft } from 'lucide-react';
 import { mensajeDeError } from '../../../core/lib/mensajeDeError';
-import { useAuth } from '../../auth';
-import { EstadoVacio } from '../components/EstadoVacio';
+import { useAuth } from '../../auth/hooks/useAuth';
+import { EstadoVacio } from '../../../core/components/EstadoVacio';
 import { InterruptorAcceso } from '../components/InterruptorAcceso';
 import { PermisosReferencia } from '../components/PermisosReferencia';
 import { RolSelector } from '../components/RolSelector';
@@ -25,8 +25,8 @@ import type { ReactNode } from 'react';
 export function EditarAsignacionPage() {
     const { asignacionId } = useParams();
     const { access } = useAuth();
-    const consulta = useAsignacion(asignacionId);
     const parqueaderoActivoId = access?.activa.parqueaderoId;
+    const consulta = useAsignacion(asignacionId, parqueaderoActivoId);
 
     const volver = (
         <Link
@@ -77,7 +77,7 @@ export function EditarAsignacionPage() {
                 />
             );
         }
-        return <FormularioAsignacion asignacion={asignacion} />;
+        return <FormularioAsignacion asignacion={asignacion} parqueaderoId={asignacion.parqueaderoId} />;
     }
 
     return (
@@ -94,7 +94,13 @@ export function EditarAsignacionPage() {
     );
 }
 
-function FormularioAsignacion({ asignacion }: { asignacion: AsignacionConUsuario }) {
+function FormularioAsignacion({
+    asignacion,
+    parqueaderoId,
+}: {
+    asignacion: AsignacionConUsuario;
+    parqueaderoId: string;
+}) {
     const navigate = useNavigate();
     const actualizar = useActualizarAsignacion();
     const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
@@ -117,6 +123,7 @@ function FormularioAsignacion({ asignacion }: { asignacion: AsignacionConUsuario
         setErrorGeneral(null);
         try {
             await actualizar.mutateAsync({
+                parqueaderoId,
                 asignacionId: asignacion.id,
                 rol: valores.rol,
                 estado: valores.activo ? 'activo' : 'inactivo',

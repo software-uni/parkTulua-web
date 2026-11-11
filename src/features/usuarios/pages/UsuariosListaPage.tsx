@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Plus } from 'lucide-react';
-import { EstadoVacio } from '../components/EstadoVacio';
-import { FiltrosEstado } from '../components/FiltrosEstado';
+import { EstadoVacio } from '../../../core/components/EstadoVacio';
+import { FiltrosEstado } from '../../../core/components/FiltrosEstado';
+import { useAuth } from '../../auth/hooks/useAuth';
 import { UsuariosTabla } from '../components/UsuariosTabla';
 import { useAsignaciones, useContextoAdmin } from '../hooks/useUsuarios';
-import type { FiltroEstado } from '../types/usuario.types';
+import type { FiltroEstado } from '../../../core/types/filtroEstado';
 import { mensajeDeError } from '../../../core/lib/mensajeDeError';
 
 interface AvisoCreacion {
@@ -34,8 +35,11 @@ function leerAvisoEdicion(estado: unknown): string | null {
 
 export function UsuariosListaPage() {
   const location = useLocation();
-  const contexto = useContextoAdmin();
-  const asignaciones = useAsignaciones(contexto.data?.parqueaderoId);
+  const { access } = useAuth();
+  const parqueaderoId = access?.activa.parqueaderoId;
+  const asignacionId = access?.activa.id;
+  const contexto = useContextoAdmin(parqueaderoId, asignacionId);
+  const asignaciones = useAsignaciones(parqueaderoId);
   const [filtro, setFiltro] = useState<FiltroEstado>('todos');
   const [avisoCerrado, setAvisoCerrado] = useState(false);
   const aviso = avisoCerrado ? null : leerAviso(location.state);
