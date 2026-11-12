@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { mensajeDeError } from '../../../core/lib/mensajeDeError';
-import { EstadoVacio } from '../../usuarios/components/EstadoVacio';
-import { FiltrosEstado } from '../../usuarios/components/FiltrosEstado';
-import { useContextoAdmin } from '../../usuarios/hooks/useUsuarios';
-import type { FiltroEstado } from '../../usuarios/types/usuario.types';
+import { EstadoVacio } from '../../../core/components/EstadoVacio';
+import { FiltrosEstado } from '../../../core/components/FiltrosEstado';
+import type { FiltroEstado } from '../../../core/types/filtroEstado';
+import { useAuth } from '../../auth/hooks/useAuth';
 import { ServiciosTabla } from '../components/ServiciosTabla';
 import { useServicios } from '../hooks/useServicios';
 import type { Servicio } from '../types/servicio.types';
@@ -29,8 +29,9 @@ function coincide(servicio: Servicio, filtro: FiltroEstado): boolean {
 }
 
 export function CatalogoPage() {
-  const contexto = useContextoAdmin();
-  const servicios = useServicios(contexto.data?.parqueaderoId);
+  const { access } = useAuth();
+  const parqueaderoId = access?.activa.parqueaderoId;
+  const servicios = useServicios(parqueaderoId);
   const [filtro, setFiltro] = useState<FiltroEstado>('todos');
 
   const lista = servicios.data;
@@ -48,17 +49,7 @@ export function CatalogoPage() {
   );
 
   function renderContenido() {
-    if (contexto.isError) {
-      return (
-        <EstadoVacio
-          tono="error"
-          titulo="No pudimos cargar tu parqueadero"
-          descripcion={mensajeDeError(contexto.error, 'Intenta de nuevo en unos segundos.')}
-          accion={<BotonReintentar onClick={() => void contexto.refetch()} />}
-        />
-      );
-    }
-    if (contexto.isPending || servicios.isPending) {
+    if (servicios.isPending) {
       return <EstadoVacio titulo="Cargando servicios…" />;
     }
     if (servicios.isError) {

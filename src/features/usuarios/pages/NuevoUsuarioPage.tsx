@@ -4,15 +4,16 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ChevronLeft, Mail, User } from 'lucide-react';
 import { cn } from '../../../core/lib/cn';
+import { useAuth } from '../../auth/hooks/useAuth';
 import { RolSelector } from '../components/RolSelector';
-import { useContextoAdmin, useCrearUsuario } from '../hooks/useUsuarios';
+import { useCrearUsuario } from '../hooks/useUsuarios';
 import { nuevoUsuarioSchema, type NuevoUsuarioFormValues } from '../types/nuevoUsuario.schema';
 import { UsuariosApiError } from '../types/usuario.types';
-import { mensajeDeError } from '../../../core/lib/mensajeDeError';
 
 export function NuevoUsuarioPage() {
   const navigate = useNavigate();
-  const contexto = useContextoAdmin();
+  const { access } = useAuth();
+  const parqueaderoId = access?.activa.parqueaderoId;
   const crear = useCrearUsuario();
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
 
@@ -27,11 +28,11 @@ export function NuevoUsuarioPage() {
   });
 
   const onSubmit = handleSubmit(async (valores) => {
-    if (!contexto.data) return;
+    if (!parqueaderoId) return;
     setErrorGeneral(null);
     try {
       const resultado = await crear.mutateAsync({
-        parqueaderoId: contexto.data.parqueaderoId,
+        parqueaderoId,
         ...valores,
       });
       navigate('..', {
@@ -65,12 +66,6 @@ export function NuevoUsuarioPage() {
         <h1 className="text-2xl font-bold text-neutro-900">Nuevo usuario</h1>
         <p className="text-sm text-neutro-600">Define quién es y qué podrá hacer en el panel.</p>
       </header>
-
-      {contexto.isError && (
-        <p role="alert" className="rounded-card bg-estado-lleno-bg px-4 py-3 text-sm text-estado-lleno-texto">
-          {mensajeDeError(contexto.error, 'No se pudo cargar tu parqueadero.')}
-        </p>
-      )}
 
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
         <Tarjeta titulo="1 · Datos">
@@ -135,7 +130,7 @@ export function NuevoUsuarioPage() {
           </button>
           <button
             type="submit"
-            disabled={ocupado || !contexto.data}
+            disabled={ocupado || !parqueaderoId}
             className="rounded-[12px] bg-marca-primario px-5 py-[13px] text-[15px] font-semibold text-neutro-0 shadow-[0_6px_16px_-4px_rgba(110,92,209,0.28)] transition-colors hover:bg-marca-oscuro disabled:cursor-not-allowed disabled:opacity-60"
           >
             {ocupado ? 'Creando…' : 'Crear usuario'}

@@ -1,9 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
+import { useAuth } from '../../auth/hooks/useAuth';
 import { DatosParqueaderoCard } from '../components/DatosParqueaderoCard';
 import { TiposVehiculoCard } from '../components/TiposVehiculoCard';
 import { useGuardarPerfil } from '../hooks/useGuardarPerfil';
-import { useMiParqueaderoId } from '../hooks/useMiParqueaderoId';
 import { useParqueaderoPerfil } from '../hooks/useParqueaderoPerfil';
 import { MapPin } from 'lucide-react';
 import type { UbicacionResultado } from '../hooks/useUbicacion';
@@ -32,13 +32,14 @@ function perfilAValores(perfil: PerfilParqueadero): PerfilParqueaderoFormValues 
 
 const opcionesCambio = { shouldDirty: true, shouldValidate: true } as const;
 
-/** Carga el parqueadero del propietario y, cuando ya está, muestra el formulario. */
+/** Carga el parqueadero activo y, cuando ya está, muestra el formulario. */
 export function PerfilParqueaderoPage() {
-  const idQuery = useMiParqueaderoId();
-  const perfilQuery = useParqueaderoPerfil(idQuery.data);
+  const { access } = useAuth();
+  const parqueaderoId = access?.activa.parqueaderoId;
+  const perfilQuery = useParqueaderoPerfil(parqueaderoId);
 
-  const isLoading = idQuery.isLoading || perfilQuery.isLoading;
-  const error = idQuery.error ?? perfilQuery.error;
+  const isLoading = perfilQuery.isLoading;
+  const error = perfilQuery.error;
   const perfil = perfilQuery.data;
 
   if (isLoading) {
@@ -46,18 +47,17 @@ export function PerfilParqueaderoPage() {
   }
 
   if (error || !perfil) {
-    const reintentar = () => (idQuery.isError ? idQuery.refetch() : perfilQuery.refetch());
     return (
       <div className="p-6 text-sm">
         <p className="text-red-600">{error?.message ?? 'No se pudo cargar el perfil.'}</p>
-        <button type="button" onClick={reintentar} className="mt-3 font-semibold text-marca-primario">
+        <button type="button" onClick={() => void perfilQuery.refetch()} className="mt-3 font-semibold text-marca-primario">
           Reintentar
         </button>
       </div>
     );
   }
 
-  return <PerfilParqueaderoForm perfil={perfil} />;
+  return <PerfilParqueaderoForm key={perfil.parqueaderoId} perfil={perfil} />;
 }
 
 function PerfilParqueaderoForm({ perfil }: { perfil: PerfilParqueadero }) {

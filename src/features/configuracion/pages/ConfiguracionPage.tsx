@@ -1,4 +1,5 @@
 import { MiCuentaSeccion } from '../components/MiCuentaSeccion';
+import { ParqueaderoActivoSeccion } from '../components/ParqueaderoActivoSeccion'
 import { SesionSeccion } from '../components/SesionSeccion';
 
 export function ConfiguracionPage() {
@@ -9,7 +10,7 @@ export function ConfiguracionPage() {
         <p className="mt-1 text-sm text-neutro-600">Tu cuenta, el parqueadero activo y la sesión.</p>
       </header>
       <MiCuentaSeccion/>
-      {/* «Mi cuenta» (UNI-103) y «Parqueadero activo» (UNI-104) se agregan aquí arriba de Sesión. */}
+      <ParqueaderoActivoSeccion />
       <SesionSeccion />
     </section>
   );
