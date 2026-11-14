@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Plus } from 'lucide-react';
 import { EstadoVacio } from '../../../core/components/EstadoVacio';
-import { FiltrosEstado } from '../../../core/components/FiltrosEstado';
+import { FiltrosEstado, type OpcionFiltro } from '../../../shared/components/FiltrosEstado';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { UsuariosTabla } from '../components/UsuariosTabla';
 import { useAsignaciones, useContextoAdmin } from '../hooks/useUsuarios';
