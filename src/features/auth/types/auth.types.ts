@@ -34,4 +34,5 @@ export interface AuthContextValue {
   signInWithGoogle: () => Promise<void>
   resetPassword: (email: string) => Promise<void>
   signOut: () => Promise<void>
+  cambiarParqueadero: (parqueaderoId: string) => void
 }

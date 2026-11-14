@@ -13,9 +13,11 @@ import {
 } from '../types/usuario.types';
 
 export const usuariosKeys = {
-  contexto: ['usuarios', 'contexto'] as const,
+  contexto: (parqueaderoId: string, asignacionId: string) =>
+    ['usuarios', 'contexto', parqueaderoId, asignacionId] as const,
   asignaciones: (parqueaderoId: string) => ['usuarios', 'asignaciones', parqueaderoId] as const,
-  asignacion: (asignacionId: string) => ['usuarios', 'asignacion', asignacionId] as const,
+  asignacion: (parqueaderoId: string, asignacionId: string) =>
+    ['usuarios', 'asignacion', parqueaderoId, asignacionId] as const,
 };
 
 /** No reintenta errores que no se resuelven reintentando (sin permiso / sin parqueadero). */
@@ -29,10 +31,11 @@ function reintentar(intentos: number, error: unknown): boolean {
   return intentos < 2;
 }
 
-export function useContextoAdmin() {
+export function useContextoAdmin(parqueaderoId: string | undefined, asignacionId: string | undefined) {
   return useQuery({
-    queryKey: usuariosKeys.contexto,
-    queryFn: obtenerContextoAdmin,
+    queryKey: usuariosKeys.contexto(parqueaderoId ?? '', asignacionId ?? ''),
+    queryFn: () => obtenerContextoAdmin(parqueaderoId as string, asignacionId as string),
+    enabled: Boolean(parqueaderoId && asignacionId),
     staleTime: 5 * 60 * 1000,
     retry: reintentar,
   });
@@ -56,11 +59,11 @@ export function useCrearUsuario() {
   });
 }
 
-export function useAsignacion(asignacionId: string | undefined) {
+export function useAsignacion(asignacionId: string | undefined, parqueaderoId: string | undefined) {
   return useQuery({
-    queryKey: usuariosKeys.asignacion(asignacionId ?? ''),
-    queryFn: () => obtenerAsignacion(asignacionId as string),
-    enabled: Boolean(asignacionId),
+    queryKey: usuariosKeys.asignacion(parqueaderoId ?? '', asignacionId ?? ''),
+    queryFn: () => obtenerAsignacion(asignacionId as string, parqueaderoId as string),
+    enabled: Boolean(asignacionId && parqueaderoId),
     retry: reintentar,
   });
 }
@@ -70,6 +73,7 @@ export function useActualizarAsignacion() {
   return useMutation({
     mutationFn: (input: ActualizarAsignacionInput) => actualizarAsignacion(input),
     // Refresca la lista y la pantalla de edición para que muestren el rol y estado nuevos.
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['usuarios'] }),
+    onSuccess: (_resultado, input) =>
+      queryClient.invalidateQueries({ queryKey: usuariosKeys.asignaciones(input.parqueaderoId) }),
   });
 }

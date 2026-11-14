@@ -53,7 +53,10 @@ function traducirError(error: PostgrestLikeError, mensajePorDefecto: string): Us
  * con rol propietario. Se filtra por su UID de Firebase porque la política
  * asignacion_select_equipo deja ver también las asignaciones del resto del equipo.
  */
-export async function obtenerContextoAdmin(): Promise<ContextoAdmin> {
+export async function obtenerContextoAdmin(
+  parqueaderoId: string,
+  asignacionId: string,
+): Promise<ContextoAdmin> {
   const uid = auth.currentUser?.uid;
   if (!uid) {
     throw new UsuariosApiError('sin_parqueadero', 'No hay una sesión activa.');
@@ -62,18 +65,18 @@ export async function obtenerContextoAdmin(): Promise<ContextoAdmin> {
   const { data, error } = await supabase
     .from('asignacion_parqueadero')
     .select('usuario_id, parqueadero_id, parqueadero ( nombre ), usuario!inner ( firebase_uid )')
+    .eq('id', asignacionId)
+    .eq('parqueadero_id', parqueaderoId)
     .eq('rol', 'propietario')
     .eq('estado', 'activo')
     .eq('usuario.firebase_uid', uid)
-    .order('created_at', { ascending: true })
-    .limit(1)
     .maybeSingle();
 
   if (error) throw traducirError(error, 'No se pudo cargar tu parqueadero.');
   if (!data) {
     throw new UsuariosApiError(
       'sin_parqueadero',
-      'No tienes un parqueadero activo como propietario.',
+      'No tienes una asignación de propietario activa en este parqueadero.',
     );
   }
 
@@ -177,13 +180,17 @@ export async function crearUsuario(input: NuevoUsuarioInput): Promise<NuevoUsuar
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Una asignación con los datos de la persona. Devuelve null si no existe o no la puede ver quien consulta. */
-export async function obtenerAsignacion(asignacionId: string): Promise<AsignacionConUsuario | null> {
+export async function obtenerAsignacion(
+  asignacionId: string,
+  parqueaderoId: string,
+): Promise<AsignacionConUsuario | null> {
   if (!UUID.test(asignacionId)) return null;
 
   const { data, error } = await supabase
     .from('asignacion_parqueadero')
     .select('id, usuario_id, parqueadero_id, rol, estado, created_at, usuario ( nombre_completo, correo )')
     .eq('id', asignacionId)
+    .eq('parqueadero_id', parqueaderoId)
     .maybeSingle();
 
   if (error) throw traducirError(error, 'No se pudieron cargar los datos de la persona.');
@@ -203,6 +210,20 @@ export async function obtenerAsignacion(asignacionId: string): Promise<Asignacio
 
 /** Cambia el rol y el estado de acceso de una persona del personal. El propietario no se puede editar. */
 export async function actualizarAsignacion(input: ActualizarAsignacionInput): Promise<void> {
+  const { data, error: errorConsulta } = await supabase
+    .from('asignacion_parqueadero')
+    .select('id')
+    .eq('id', input.asignacionId)
+    .eq('parqueadero_id', input.parqueaderoId)
+    .maybeSingle();
+
+  if (errorConsulta) {
+    throw traducirError(errorConsulta, 'No se pudieron verificar los datos de la persona.');
+  }
+  if (!data) {
+    throw new UsuariosApiError('sin_permiso', 'La persona no pertenece a este parqueadero.');
+  }
+
   const { error } = await supabase.rpc('actualizar_asignacion_personal', {
     p_asignacion_id: input.asignacionId,
     p_rol: input.rol,
