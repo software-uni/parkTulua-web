@@ -49,23 +49,26 @@ export function ServiciosTabla({ servicios }: { servicios: Servicio[] }) {
                 <td className="py-3.5">
                   <EstadoChip estado={servicio.activo ? 'activo' : 'inactivo'} />
                 </td>
-                <td className="py-3.5 text-right">
-                  <button
-                    type="button"
-                    onClick={() => setEditando(servicio)}
-                    aria-label={`Editar ${servicio.nombre}`}
-                    className="mr-2 rounded-lg border border-neutro-300 px-3 py-1.5 text-[13px] font-semibold text-neutro-900 hover:border-[#6d5bd0] hover:text-[#6d5bd0]"
-                  >
-                    Editar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPendiente(servicio)}
-                    aria-label={`${servicio.activo ? 'Desactivar' : 'Activar'} ${servicio.nombre}`}
-                    className="rounded-lg border border-neutro-300 px-3 py-1.5 text-[13px] font-semibold text-neutro-900 hover:border-[#6d5bd0] hover:text-[#6d5bd0]"
-                  >
-                    {servicio.activo ? 'Desactivar' : 'Activar'}
-                  </button>
+                
+                 <td className="py-3.5">
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setEditando(servicio)}
+                      aria-label={`Editar ${servicio.nombre}`}
+                      className="w-[84px] rounded-lg border border-neutro-300 px-3 py-1.5 text-center text-[13px] font-semibold text-neutro-900 hover:border-[#6d5bd0] hover:text-[#6d5bd0]"
+                    >
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPendiente(servicio)}
+                      aria-label={`${servicio.activo ? 'Desactivar' : 'Activar'} ${servicio.nombre}`}
+                      className="w-[104px] rounded-lg border border-neutro-300 px-3 py-1.5 text-center text-[13px] font-semibold text-neutro-900 hover:border-[#6d5bd0] hover:text-[#6d5bd0]"
+                    >
+                      {servicio.activo ? 'Desactivar' : 'Activar'}
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
