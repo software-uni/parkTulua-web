@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { LoaderCircle, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useAuth } from '../auth/hooks/useAuth'
-import { ADMINISTRACION, OPERACION, ROLES_ADMINISTRACION, type NavItem } from './navigation'
+import { ADMINISTRACION, OPERACION, visiblePara, type NavItem } from './navigation'
 
 const ETIQUETA_ROL = {
   propietario: 'Propietario',
@@ -71,7 +71,7 @@ export default function AppShell() {
   if (!access) return null
 
   const { rol, parqueaderoNombre } = access.activa
-  const veAdministracion = ROLES_ADMINISTRACION.includes(rol)
+  const itemsAdministracion = visiblePara(ADMINISTRACION, rol)
   const cerrarMenu = () => setMenuAbierto(false)
 
   async function cerrarSesion() {
@@ -128,8 +128,8 @@ export default function AppShell() {
 
         <nav aria-label="Principal" className="mt-2 flex-1 overflow-y-auto">
           <Seccion titulo="Operación" items={OPERACION} onNavigate={cerrarMenu} colapsado={colapsado} />
-          {veAdministracion && (
-            <Seccion titulo="Administración" items={ADMINISTRACION} onNavigate={cerrarMenu} colapsado={colapsado} />
+          {itemsAdministracion.length > 0 && (
+            <Seccion titulo="Administración" items={itemsAdministracion} onNavigate={cerrarMenu} colapsado={colapsado} />
           )}
         </nav>
 

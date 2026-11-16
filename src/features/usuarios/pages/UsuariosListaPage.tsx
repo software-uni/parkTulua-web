@@ -2,12 +2,18 @@ import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Plus } from 'lucide-react';
 import { EstadoVacio } from '../../../core/components/EstadoVacio';
-import { FiltrosEstado } from '../../../core/components/FiltrosEstado';
+import { FiltrosEstado, type OpcionFiltro } from '../../../shared/components/FiltrosEstado';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { UsuariosTabla } from '../components/UsuariosTabla';
 import { useAsignaciones, useContextoAdmin } from '../hooks/useUsuarios';
 import type { FiltroEstado } from '../../../core/types/filtroEstado';
 import { mensajeDeError } from '../../../core/lib/mensajeDeError';
+
+const OPCIONES_FILTRO: ReadonlyArray<OpcionFiltro<FiltroEstado>> = [
+  { valor: 'todos', etiqueta: 'Todos' },
+  { valor: 'activo', etiqueta: 'Activos' },
+  { valor: 'inactivo', etiqueta: 'Inactivos' },
+];
 
 interface AvisoCreacion {
   nombre: string;
@@ -152,7 +158,7 @@ export function UsuariosListaPage() {
         </div>
       )}
 
-      <FiltrosEstado valor={filtro} onChange={setFiltro} conteos={conteos} />
+       <FiltrosEstado valor={filtro} onChange={setFiltro} opciones={OPCIONES_FILTRO} conteos={conteos} />
       {renderContenido()}
     </section>
   );

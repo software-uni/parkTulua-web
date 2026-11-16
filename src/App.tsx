@@ -5,7 +5,7 @@ import { AuthProvider } from './features/auth'
 import LoginPage from './features/auth/pages/LoginPage'
 import { PublicOnly, RequirePlatformAdmin, RequireRole, RequireStaff } from './features/auth/components/RouteGuards'
 import AppShell from './features/shell/AppShell'
-import { ADMINISTRACION, OPERACION, ROLES_ADMINISTRACION } from './features/shell/navigation'
+import { ADMINISTRACION, OPERACION, ROLES_GESTION } from './features/shell/navigation'
 import PlaceholderPage from './features/shell/PlaceholderPage'
 import { DashboardPage } from './features/dashboard/pages/DashboardPage'
 import { usuariosRoutes } from './features/usuarios/routes'
@@ -25,11 +25,13 @@ const rutasOperacion: RouteObject[] = OPERACION.filter(({ to }) => to !== '/').m
   element: <PlaceholderPage />,
 }))
 
-   const rutasAdministracion: RouteObject[] = [
-  usuariosRoutes,
+   // Usuarios y Perfil: solo propietario y supervisor.
+const rutasGestion: RouteObject[] = [usuariosRoutes, parqueaderoRoutes]
+
+// Catálogo, QR y Configuración: todos los roles del personal.
+const rutasAdministracion: RouteObject[] = [
   catalogoRoutes,
   configuracionRoutes,
-  parqueaderoRoutes,
   ...ADMINISTRACION.filter(
     ({ to }) =>
       to !== '/usuarios' && to !== '/catalogo' && to !== '/configuracion' && to !== '/perfil',
@@ -65,7 +67,8 @@ const rutas: RouteObject[] = [
         children: [
           { index: true, element: <DashboardPage /> },
           ...rutasOperacion,
-          { element: <RequireRole roles={ROLES_ADMINISTRACION} />, children: rutasAdministracion },
+          { element: <RequireRole roles={ROLES_GESTION} />, children: rutasGestion },
+          ...rutasAdministracion,
         ],
       },
     ],
