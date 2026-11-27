@@ -13,7 +13,7 @@ import { configuracionRoutes } from './features/configuracion/routes'
 import { catalogoRoutes } from './features/catalogo/routes'
 import { serviciosEnCursoRoutes } from './features/serviciosEnCurso/routes'
 import { parqueaderoRoutes } from './features/parqueadero/routes'
-import { Toaster } from 'sonner'
+import { Notificaciones } from './core/notificaciones';
  
 const queryClient = new QueryClient()
 
@@ -91,7 +91,7 @@ export default function App() {
         <AuthProvider>
           <Rutas />
         </AuthProvider>
-        <Toaster richColors closeButton position="top-right" />
+        <Notificaciones />
       </BrowserRouter>
     </QueryClientProvider>
   )
