@@ -30,7 +30,7 @@ const rutasOperacion: RouteObject[] = [
 ]
 
    // Usuarios y Perfil: solo propietario y supervisor.
-const rutasGestion: RouteObject[] = [usuariosRoutes, parqueaderoRoutes]
+const rutasGestion: RouteObject[] = [usuariosRoutes, ...parqueaderoRoutes]
 
 // Catálogo, QR y Configuración: todos los roles del personal.
 const rutasAdministracion: RouteObject[] = [
