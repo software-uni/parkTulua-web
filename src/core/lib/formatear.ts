@@ -34,3 +34,19 @@ export function inicioDelDia(desfase = 0): Date {
     fecha.setDate(fecha.getDate() + desfase);
     return fecha;
 }
+
+const FECHA_LARGA = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** ISO → «30 de septiembre de 2026» */
+export function formatearFechaLarga(iso: string): string {
+    return FECHA_LARGA.format(new Date(iso));
+}
+
+/** 180 → «3 h», 45 → «45 min», 135 → «2 h 15 min» */
+export function formatearDuracion(minutos: number): string {
+    const total = Math.max(0, Math.round(minutos));
+    const horas = Math.floor(total / 60);
+    const resto = total % 60;
+    if (horas === 0) return `${resto} min`;
+    return resto === 0 ? `${horas} h` : `${horas} h ${resto} min`;
+}
