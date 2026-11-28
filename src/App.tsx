@@ -11,6 +11,7 @@ import { DashboardPage } from './features/dashboard/pages/DashboardPage'
 import { usuariosRoutes } from './features/usuarios/routes'
 import { configuracionRoutes } from './features/configuracion/routes'
 import { catalogoRoutes } from './features/catalogo/routes'
+import { serviciosEnCursoRoutes } from './features/serviciosEnCurso/routes'
 import { parqueaderoRoutes } from './features/parqueadero/routes'
 import { Toaster } from 'sonner'
  
@@ -20,10 +21,13 @@ const queryClient = new QueryClient()
 const CrearPropietarioPage = lazy(() => import('./features/plataforma/pages/CrearPropietarioPage'))
 
 // Usuarios viene de su propia feature (F-7). El resto son marcadores hasta su historia.
-const rutasOperacion: RouteObject[] = OPERACION.filter(({ to }) => to !== '/').map(({ to }) => ({
-  path: to,
-  element: <PlaceholderPage />,
-}))
+const rutasOperacion: RouteObject[] = [
+  serviciosEnCursoRoutes,
+  ...OPERACION.filter(({ to }) => to !== '/' && to !== '/servicios').map(({ to }) => ({
+    path: to,
+    element: <PlaceholderPage />,
+  })),
+]
 
    // Usuarios y Perfil: solo propietario y supervisor.
 const rutasGestion: RouteObject[] = [usuariosRoutes, parqueaderoRoutes]

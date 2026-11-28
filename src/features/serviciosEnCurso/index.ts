@@ -1,0 +1,1 @@
+export { serviciosEnCursoRoutes } from './routes';
