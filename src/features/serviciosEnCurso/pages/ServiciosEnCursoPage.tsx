@@ -1,11 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { mensajeDeError } from '../../../core/lib/mensajeDeError';
 import { EstadoVacio } from '../../../shared/components/EstadoVacio';
 import { FiltrosEstado, type OpcionFiltro } from '../../../shared/components/FiltrosEstado';
+import { Paginacion } from '../../../shared/components/Paginacion';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { ServiciosEnCursoTabla } from '../components/ServiciosEnCursoTabla';
-import { useServiciosEnCurso } from '../hooks/useServiciosEnCurso';
-import { coincide, contarPorFiltro, textoCantidad } from '../lib/estados';
+import { useConteosServiciosEnCurso, useServiciosEnCurso } from '../hooks/useServiciosEnCurso';
+import { CONTEOS_VACIOS, TAMANO_PAGINA, textoCantidad, totalPaginas } from '../lib/estados';
 import type { FiltroEstadoSolicitud } from '../types/serviciosEnCurso.types';
 
 const OPCIONES_FILTRO: ReadonlyArray<OpcionFiltro<FiltroEstadoSolicitud>> = [
@@ -32,12 +33,20 @@ const MENSAJE_VACIO: Record<FiltroEstadoSolicitud, { titulo: string; descripcion
 export function ServiciosEnCursoPage() {
   const { access } = useAuth();
   const parqueaderoId = access?.activa.parqueaderoId;
-  const servicios = useServiciosEnCurso(parqueaderoId);
   const [filtro, setFiltro] = useState<FiltroEstadoSolicitud>('todos');
+  const [pagina, setPagina] = useState(1);
 
-  const lista = servicios.data;
-  const conteos = useMemo(() => contarPorFiltro(lista ?? []), [lista]);
-  const visibles = useMemo(() => (lista ?? []).filter((s) => coincide(s, filtro)), [lista, filtro]);
+  const conteosQuery = useConteosServiciosEnCurso(parqueaderoId);
+  const conteos = conteosQuery.data ?? CONTEOS_VACIOS;
+  const paginas = totalPaginas(conteos[filtro]);
+  // Si al cambiar un estado se vacía la última página, se muestra la última que queda.
+  const paginaActual = Math.min(pagina, paginas);
+  const servicios = useServiciosEnCurso(parqueaderoId, filtro, paginaActual);
+
+  function cambiarFiltro(nuevo: FiltroEstadoSolicitud) {
+    setFiltro(nuevo);
+    setPagina(1);
+  }
 
   function renderContenido() {
     if (!parqueaderoId) {
@@ -62,23 +71,39 @@ export function ServiciosEnCursoPage() {
         />
       );
     }
+    const visibles = servicios.data.servicios;
     if (visibles.length === 0) {
       const vacio = MENSAJE_VACIO[filtro];
       return <EstadoVacio titulo={vacio.titulo} descripcion={vacio.descripcion} />;
     }
-    return <ServiciosEnCursoTabla servicios={visibles} />;
+    return (
+      <>
+        <ServiciosEnCursoTabla servicios={visibles} />
+        {paginas > 1 && (
+          <Paginacion
+            pagina={paginaActual}
+            totalPaginas={paginas}
+            total={conteos[filtro]}
+            tamano={TAMANO_PAGINA}
+            onChange={setPagina}
+          />
+        )}
+      </>
+    );
   }
 
   return (
     <section className="flex flex-col gap-6 p-8">
       <header>
         <h1 className="text-2xl font-bold text-neutro-900">Servicios en curso</h1>
-        <p className="mt-1 text-sm text-neutro-600">{textoCantidad(conteos.todos)}</p>
+        {conteosQuery.data && (
+          <p className="mt-1 text-sm text-neutro-600">{textoCantidad(conteos.todos)}</p>
+        )}
       </header>
 
       <FiltrosEstado
         valor={filtro}
-        onChange={setFiltro}
+        onChange={cambiarFiltro}
         opciones={OPCIONES_FILTRO}
         conteos={conteos}
       />

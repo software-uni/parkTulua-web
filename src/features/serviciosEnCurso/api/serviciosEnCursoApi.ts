@@ -1,7 +1,10 @@
 import { supabase } from '../../../core/supabase/supabaseClient';
+import { TAMANO_PAGINA } from '../lib/estados';
 import type {
   EstadoServicioActivo,
   EstadoSolicitud,
+  FiltroEstadoSolicitud,
+  PaginaServicios,
   ServicioEnCurso,
 } from '../types/serviciosEnCurso.types';
 
@@ -51,21 +54,59 @@ function aServicioEnCurso(fila: FilaSolicitud): ServicioEnCurso {
   };
 }
 
-/** Servicios pedidos en el parqueadero que siguen en espera o en proceso. */
-export async function listarServiciosEnCurso(parqueaderoId: string): Promise<ServicioEnCurso[]> {
-  const { data, error } = await supabase
+/** Una página de servicios pedidos que siguen en espera o en proceso (en proceso primero). */
+export async function listarServiciosEnCurso(
+  parqueaderoId: string,
+  filtro: FiltroEstadoSolicitud,
+  pagina: number,
+): Promise<PaginaServicios> {
+  const desde = (pagina - 1) * TAMANO_PAGINA;
+  const { data, error, count } = await supabase
     .from('servicio_solicitado')
-    .select(COLUMNAS)
+    .select(COLUMNAS, { count: 'exact' })
     .eq('parqueadero_id', parqueaderoId)
-    .in('estado', ESTADOS_ACTIVOS)
-    .order('created_at', { ascending: true });
+    .in('estado', filtro === 'todos' ? ESTADOS_ACTIVOS : [filtro])
+    // 'en_proceso' va después de 'en_espera' alfabéticamente: en descendente sale primero.
+    .order('estado', { ascending: false })
+    .order('created_at', { ascending: true })
+    .order('id', { ascending: true })
+    .range(desde, desde + TAMANO_PAGINA - 1);
 
+  // Página más allá del final (por ejemplo, justo después de completar el último servicio de ella).
+  if (error?.code === 'PGRST103') return { servicios: [], total: 0 };
   if (error) {
     throw new Error('No se pudieron cargar los servicios en curso.', { cause: error });
   }
 
   // El tipo se declara aquí: la lectura anidada con alias es más rica de lo que infiere el cliente.
-  return ((data ?? []) as unknown as FilaSolicitud[]).map(aServicioEnCurso);
+  return {
+    servicios: ((data ?? []) as unknown as FilaSolicitud[]).map(aServicioEnCurso),
+    total: count ?? 0,
+  };
+}
+
+async function contarEstado(parqueaderoId: string, estado: EstadoServicioActivo): Promise<number> {
+  const { count, error } = await supabase
+    .from('servicio_solicitado')
+    .select('id', { count: 'exact', head: true })
+    .eq('parqueadero_id', parqueaderoId)
+    .eq('estado', estado);
+
+  if (error) {
+    throw new Error('No se pudieron contar los servicios en curso.', { cause: error });
+  }
+  return count ?? 0;
+}
+
+/** Cuántos servicios hay por filtro, sin traer las filas (para los chips y el total). */
+export async function contarServiciosEnCurso(
+  parqueaderoId: string,
+): Promise<Record<FiltroEstadoSolicitud, number>> {
+  const [enProceso, enEspera] = await Promise.all([
+    contarEstado(parqueaderoId, 'en_proceso'),
+    contarEstado(parqueaderoId, 'en_espera'),
+  ]);
+  return { todos: enProceso + enEspera, en_proceso: enProceso, en_espera: enEspera };
 }
  
 function errorDeCambio(error: { code?: string }): Error {

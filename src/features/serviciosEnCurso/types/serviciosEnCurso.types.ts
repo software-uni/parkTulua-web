@@ -18,3 +18,9 @@ export interface ServicioEnCurso {
    
   creadoEn: string;
 }
+
+/** Una página de la lista, con el total de servicios que cumplen el filtro. */
+export interface PaginaServicios {
+  servicios: ServicioEnCurso[];
+  total: number;
+}
