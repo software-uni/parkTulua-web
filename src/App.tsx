@@ -40,7 +40,7 @@ const rutasAdministracion: RouteObject[] = [
   ...pagosRoutes,
   ...ADMINISTRACION.filter(
     ({ to }) =>
-      to !== '/usuarios' && to !== '/catalogo' && to !== '/configuracion' && to !== '/perfil',
+      to !== '/usuarios' && to !== '/catalogo' && to !== '/configuracion' && to !== '/perfil' && to !== '/pagos',
   ).map(({ to }) => ({
     path: to,
     element: <PlaceholderPage />,
