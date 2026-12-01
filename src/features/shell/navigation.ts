@@ -40,6 +40,7 @@ export const ADMINISTRACION: NavItem[] = [
   { to: '/catalogo', label: 'Catálogo de servicios', icon: List },
   { to: '/qr', label: 'QR de entrada', icon: QrCode },
   { to: '/configuracion', label: 'Configuración', icon: SlidersHorizontal },
+  { to: '/pagos', label: 'Pagos', icon: CreditCard },
 ]
 
 /** Opciones del menú que puede ver el rol indicado. */

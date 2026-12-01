@@ -13,6 +13,7 @@ import { configuracionRoutes } from './features/configuracion/routes'
 import { catalogoRoutes } from './features/catalogo/routes'
 import { serviciosEnCursoRoutes } from './features/serviciosEnCurso/routes'
 import { parqueaderoRoutes } from './features/parqueadero/routes'
+import { pagosRoutes } from './features/pagos/routes';
 import { Notificaciones } from './core/notificaciones';
  
 const queryClient = new QueryClient()
@@ -36,6 +37,7 @@ const rutasGestion: RouteObject[] = [usuariosRoutes, ...parqueaderoRoutes]
 const rutasAdministracion: RouteObject[] = [
   catalogoRoutes,
   configuracionRoutes,
+  ...pagosRoutes,
   ...ADMINISTRACION.filter(
     ({ to }) =>
       to !== '/usuarios' && to !== '/catalogo' && to !== '/configuracion' && to !== '/perfil',

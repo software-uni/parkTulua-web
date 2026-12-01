@@ -859,10 +859,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      cambiar_estado_servicio: {
-        Args: { p_estado: string; p_servicio_solicitado_id: string }
-        Returns: undefined
-      }
       actualizar_asignacion_personal: {
         Args: { p_asignacion_id: string; p_estado: string; p_rol: string }
         Returns: undefined
