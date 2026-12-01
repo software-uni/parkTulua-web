@@ -24,12 +24,14 @@ const CrearPropietarioPage = lazy(() => import('./features/plataforma/pages/Crea
 // Usuarios viene de su propia feature (F-7). El resto son marcadores hasta su historia.
 const rutasOperacion: RouteObject[] = [
   serviciosEnCursoRoutes,
-  ...OPERACION.filter(({ to }) => to !== '/' && to !== '/servicios').map(({ to }) => ({
+  ...pagosRoutes,
+  ...OPERACION.filter(
+      ({ to }) => to !== '/' && to !== '/servicios' && to !== '/pagos',
+  ).map(({ to }) => ({
     path: to,
     element: <PlaceholderPage />,
   })),
 ]
-
    // Usuarios y Perfil: solo propietario y supervisor.
 const rutasGestion: RouteObject[] = [usuariosRoutes, ...parqueaderoRoutes]
 
@@ -37,10 +39,9 @@ const rutasGestion: RouteObject[] = [usuariosRoutes, ...parqueaderoRoutes]
 const rutasAdministracion: RouteObject[] = [
   catalogoRoutes,
   configuracionRoutes,
-  ...pagosRoutes,
   ...ADMINISTRACION.filter(
     ({ to }) =>
-      to !== '/usuarios' && to !== '/catalogo' && to !== '/configuracion' && to !== '/perfil' && to !== '/pagos',
+      to !== '/usuarios' && to !== '/catalogo' && to !== '/configuracion' && to !== '/perfil',
   ).map(({ to }) => ({
     path: to,
     element: <PlaceholderPage />,
