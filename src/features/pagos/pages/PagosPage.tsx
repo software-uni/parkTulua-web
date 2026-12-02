@@ -7,6 +7,7 @@ import { ComprobanteModal } from '../components/ComprobanteModal';
 import { IndicadoresPagos } from '../components/IndicadoresPagos';
 import { TicketPago } from '../components/TicketPago';
 import { useIndicadoresPagos, usePagos } from '../hooks/usePagos';
+import { opcionesMetodoPago } from '../lib/metodoPago';
 import { FILTROS_INICIALES, type FiltrosPagos, type PagoTicket } from '../types/pago.types';
 
 const PAGINA = 12;
@@ -46,7 +47,9 @@ export function PagosPage() {
     }, [falloAlActualizar, refetch]);
 
     const filtrados = useMemo(() => filtrarPagos(pagos.data ?? [], filtros), [pagos.data, filtros]);
-    const hayFiltros = filtros.texto !== '' || filtros.estado !== 'todos' || filtros.fecha !== 'hoy';
+    const metodos = useMemo(() => opcionesMetodoPago(pagos.data ?? []), [pagos.data]);
+    const hayFiltros =
+        filtros.texto !== '' || filtros.estado !== 'todos' || filtros.fecha !== 'hoy' || filtros.metodo !== 'todos';
 
     function cambiarFiltros(nuevos: FiltrosPagos) {
         setFiltros(nuevos);
@@ -120,7 +123,7 @@ export function PagosPage() {
                 </p>
             ) : null}
 
-            <BarraFiltrosPagos filtros={filtros} onChange={cambiarFiltros} />
+            <BarraFiltrosPagos filtros={filtros} metodos={metodos} onChange={cambiarFiltros} />
             {contenido()}
             <ComprobanteModal pago={elegido} onCerrar={() => setElegido(null)} />
         </section>

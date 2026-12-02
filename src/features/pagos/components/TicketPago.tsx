@@ -1,5 +1,6 @@
 import { FileText } from 'lucide-react';
 import { formatearDuracion, formatearHora, formatearPesos } from '../../../core/lib/formatear';
+import { formatearPlaca } from '../lib/formatearPlaca';
 import { EstadoPagoChip } from './EstadoPagoChip';
 import type { PagoTicket } from '../types/pago.types';
 
@@ -18,14 +19,18 @@ export function TicketPago({ pago, onVerComprobante }: { pago: PagoTicket; onVer
             <header className="flex items-start justify-between gap-3">
                 <div>
                     <p className="inline-block rounded-[8px] border border-marca-primario px-2.5 py-1 text-base font-bold tracking-wide text-neutro-900">
-                        {pago.placa ?? 'Sin placa'}
+                        {formatearPlaca(pago.placa)}
                     </p>
                     <p className="mt-1 text-xs text-neutro-600">{pago.tipoVehiculo}</p>
                 </div>
                 <EstadoPagoChip estado={pago.estado} />
             </header>
 
-            {pago.cliente && <p className="text-sm font-medium text-neutro-900">{pago.cliente}</p>}
+            {pago.cliente ? (
+                <p className="text-sm font-medium text-neutro-900">{pago.cliente}</p>
+            ) : pago.esInvitado ? (
+                <p className="text-sm font-medium text-neutro-600">Invitado</p>
+            ) : null}
 
             <div className="grid grid-cols-3 gap-2">
                 <Dato etiqueta="Entrada" valor={pago.entrada ? formatearHora(pago.entrada) : '—'} />
@@ -38,8 +43,8 @@ export function TicketPago({ pago, onVerComprobante }: { pago: PagoTicket; onVer
 
             <div className="flex items-end justify-between gap-3 border-t border-dashed border-neutro-300 pt-4">
                 <p className="min-w-0 text-xs text-neutro-600">
-                    Transacción
-                    <span className="block truncate font-medium text-neutro-900">{pago.referencia}</span>
+                    Método de pago
+                    <span className="block truncate font-medium text-neutro-900">{pago.metodoPago}</span>
                 </p>
                 <p className="text-right">
                     <span className="block text-[11px] text-neutro-600">Total</span>

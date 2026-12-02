@@ -16,9 +16,10 @@ export function filtrarPagos(pagos: PagoTicket[], filtros: FiltrosPagos): PagoTi
 
     return pagos.filter((pago) => {
         if (filtros.estado !== 'todos' && pago.estado !== filtros.estado) return false;
+        if (filtros.metodo !== 'todos' && pago.proveedor !== filtros.metodo) return false;
         if (desde && new Date(pago.fecha) < desde) return false;
         if (busqueda === '') return true;
-        return [pago.placa, pago.cliente, pago.referencia].some(
+        return [pago.placa, pago.cliente, pago.referencia, pago.metodoPago, pago.esInvitado ? 'Invitado' : null].some(
             (campo) => campo !== null && normalizar(campo).includes(busqueda),
         );
     });

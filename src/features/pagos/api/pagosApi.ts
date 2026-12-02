@@ -1,5 +1,6 @@
 import { supabase } from '../../../core/supabase/supabaseClient';
 import { inicioDelDia } from '../../../core/lib/formatear';
+import { etiquetaMetodoPago } from '../lib/metodoPago';
 import { calcularIndicadores } from './filtrarPagos';
 import type { EstadoPago, IndicadoresDelDia, PagoTicket } from '../types/pago.types';
 
@@ -21,13 +22,14 @@ export async function listarPagos(parqueaderoId: string, limite = 100): Promise<
         supabase
             .from('pago')
             .select(
-                `id, estado, monto, created_at, referencia_externa,
+                `id, estado, monto, created_at, referencia_externa, proveedor, medio_marca, medio_ultimos4,
          reserva:reserva!pago_reserva_coherente (
+           usuario_id,
            vehiculo ( placa, tipo_vehiculo_id, tipo_vehiculo ( nombre ) ),
            cliente:usuario!reserva_usuario_id_fkey ( nombre_completo )
          ),
          estancia:estancia!pago_estancia_coherente (
-           hora_entrada, hora_salida,
+           usuario_id, hora_entrada, hora_salida,
            vehiculo ( placa, tipo_vehiculo_id, tipo_vehiculo ( nombre ) ),
            cliente:usuario!estancia_usuario_id_fkey ( nombre_completo )
          )`,
@@ -62,6 +64,13 @@ export async function listarPagos(parqueaderoId: string, limite = 100): Promise<
             placa: vehiculo?.placa ?? null,
             tipoVehiculo: vehiculo?.tipo_vehiculo?.nombre ?? 'Vehículo',
             cliente: nombreCliente,
+            esInvitado: origen ? !origen.usuario_id : false,
+            proveedor: fila.proveedor,
+            metodoPago: etiquetaMetodoPago({
+                proveedor: fila.proveedor,
+                marca: fila.medio_marca,
+                ultimos4: fila.medio_ultimos4,
+            }),
             entrada,
             salida,
             duracionMin: entrada && salida ? minutosEntre(entrada, salida) : null,
