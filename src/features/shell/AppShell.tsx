@@ -3,6 +3,7 @@ import { NavLink, Outlet } from 'react-router'
 import { LoaderCircle, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useAuth } from '../auth/hooks/useAuth'
 import { ADMINISTRACION, OPERACION, visiblePara, type NavItem } from './navigation'
+import { BarraConexion } from '../../core/notificaciones';
 
 const ETIQUETA_ROL = {
   propietario: 'Propietario',
@@ -185,6 +186,7 @@ export default function AppShell() {
       </header>
 
       <main className="px-4 pb-10 pt-4 sm:px-8 lg:px-10">
+          <BarraConexion />
         <Outlet />
       </main>
     </div>
