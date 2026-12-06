@@ -1,4 +1,5 @@
 import type { Database } from '../../../core/types/database';
+export type { FiltroEstado } from '../../../core/types/filtroEstado';
 
 type AsignacionRow = Database['public']['Tables']['asignacion_parqueadero']['Row'];
 
@@ -12,8 +13,6 @@ export type RolAsignable = (typeof ROLES_ASIGNABLES)[number];
 
 export const ESTADOS_ASIGNACION = ['activo', 'inactivo'] as const;
 export type EstadoAsignacion = (typeof ESTADOS_ASIGNACION)[number];
-
-export type FiltroEstado = 'todos' | EstadoAsignacion;
 
 export interface AsignacionConUsuario {
   id: AsignacionRow['id'];
@@ -41,6 +40,7 @@ export interface NuevoUsuarioInput {
 }
 
 export interface ActualizarAsignacionInput {
+  parqueaderoId: string;
   asignacionId: string;
   rol: RolAsignable;
   estado: EstadoAsignacion;

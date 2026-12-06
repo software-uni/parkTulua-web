@@ -33,6 +33,7 @@ export interface ResumenOcupacion {
 export interface Ingresos {
     hoy: number;
     ayer: number;
+    serieIngresosHoy: number[];
 }
 
 export type NivelEstadoParqueadero = 'operativo' | 'pocos-cupos' | 'lleno';
@@ -41,6 +42,7 @@ export type EstadoReservaHoy = 'por-llegar' | 'dentro' | 'finalizada' | 'cancela
 
 export interface ReservaHoy {
     id: string;
+    estanciaId: string | null;
     /** ISO de creación de la reserva. */
     hora: string;
     placa: string | null;
@@ -57,6 +59,9 @@ export interface PagoReciente {
     fecha: string;
     estado: EstadoPago;
     monto: number;
+    proveedor: string;
+    medioMarca: string | null;
+    medioUltimos4: string | null;
 }
 
 export const ETIQUETA_ESTADO_RESERVA: Record<EstadoReservaHoy, string> = {

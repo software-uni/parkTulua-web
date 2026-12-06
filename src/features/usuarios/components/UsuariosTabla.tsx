@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { Lock, Pencil } from 'lucide-react';
-import { EstadoChip } from './EstadoChip';
+import { EstadoChip } from '../../../shared/components/EstadoChip';
 import { RolChip } from './RolChip';
 import { UsuarioAvatar } from './UsuarioAvatar';
 import type { AsignacionConUsuario } from '../types/usuario.types';

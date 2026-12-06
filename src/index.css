@@ -78,3 +78,27 @@
   /* Sombras */
   --shadow-card: 0px 2px 8px rgba(0, 0, 0, 0.08);
 }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #zona-impresion-qr,
+  #zona-impresion-qr * {
+    visibility: visible;
+  }
+
+  #zona-impresion-qr {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border: none;
+    box-shadow: none;
+    padding: 2rem;
+  }
+}

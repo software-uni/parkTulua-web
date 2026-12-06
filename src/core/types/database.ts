@@ -13,7 +13,7 @@ export type Database = {
     PostgrestVersion: "14.18"
   }
   graphql_public: {
-    Tables: { 
+    Tables: {
       [_ in never]: never
     }
     Views: {
@@ -39,6 +39,29 @@ export type Database = {
   }
   public: {
     Tables: {
+      administrador_plataforma: {
+        Row: {
+          created_at: string
+          usuario_id: string
+        }
+        Insert: {
+          created_at?: string
+          usuario_id: string
+        }
+        Update: {
+          created_at?: string
+          usuario_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "administrador_plataforma_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: true
+            referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       asignacion_parqueadero: {
         Row: {
           created_at: string
@@ -77,6 +100,48 @@ export type Database = {
             columns: ["usuario_id"]
             isOneToOne: false
             referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      auditoria_plataforma: {
+        Row: {
+          accion: string
+          administrador_usuario_id: string
+          created_at: string
+          detalle: Json
+          id: string
+          parqueadero_id: string | null
+        }
+        Insert: {
+          accion: string
+          administrador_usuario_id: string
+          created_at?: string
+          detalle?: Json
+          id?: string
+          parqueadero_id?: string | null
+        }
+        Update: {
+          accion?: string
+          administrador_usuario_id?: string
+          created_at?: string
+          detalle?: Json
+          id?: string
+          parqueadero_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "auditoria_plataforma_administrador_usuario_id_fkey"
+            columns: ["administrador_usuario_id"]
+            isOneToOne: false
+            referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auditoria_plataforma_parqueadero_id_fkey"
+            columns: ["parqueadero_id"]
+            isOneToOne: false
+            referencedRelation: "parqueadero"
             referencedColumns: ["id"]
           },
         ]
@@ -255,6 +320,24 @@ export type Database = {
           },
         ]
       }
+      evento_pago_procesado: {
+        Row: {
+          evento_id: string
+          procesado_en: string
+          proveedor: string
+        }
+        Insert: {
+          evento_id: string
+          procesado_en?: string
+          proveedor: string
+        }
+        Update: {
+          evento_id?: string
+          procesado_en?: string
+          proveedor?: string
+        }
+        Relationships: []
+      }
       intento_validacion: {
         Row: {
           codigo_id: string | null
@@ -333,10 +416,16 @@ export type Database = {
           estado: string
           estancia_id: string | null
           id: string
+          intencion_externa: string | null
+          medio_marca: string | null
+          medio_ultimos4: string | null
           moneda: string
           monto: number
+          motivo_conciliacion: string | null
           parqueadero_id: string
+          proveedor: string
           referencia_externa: string
+          requiere_conciliacion: boolean
           reserva_id: string | null
         }
         Insert: {
@@ -344,10 +433,16 @@ export type Database = {
           estado?: string
           estancia_id?: string | null
           id?: string
+          intencion_externa?: string | null
+          medio_marca?: string | null
+          medio_ultimos4?: string | null
           moneda?: string
           monto: number
+          motivo_conciliacion?: string | null
           parqueadero_id: string
+          proveedor: string
           referencia_externa: string
+          requiere_conciliacion?: boolean
           reserva_id?: string | null
         }
         Update: {
@@ -355,10 +450,16 @@ export type Database = {
           estado?: string
           estancia_id?: string | null
           id?: string
+          intencion_externa?: string | null
+          medio_marca?: string | null
+          medio_ultimos4?: string | null
           moneda?: string
           monto?: number
+          motivo_conciliacion?: string | null
           parqueadero_id?: string
+          proveedor?: string
           referencia_externa?: string
+          requiere_conciliacion?: boolean
           reserva_id?: string | null
         }
         Relationships: [
@@ -469,6 +570,7 @@ export type Database = {
           estado: string
           id: string
           parqueadero_id: string
+          sesion_anonima_uid: string | null
           usuario_id: string | null
           vehiculo_id: string
           vence_en: string
@@ -481,6 +583,7 @@ export type Database = {
           estado?: string
           id?: string
           parqueadero_id: string
+          sesion_anonima_uid?: string | null
           usuario_id?: string | null
           vehiculo_id: string
           vence_en: string
@@ -493,6 +596,7 @@ export type Database = {
           estado?: string
           id?: string
           parqueadero_id?: string
+          sesion_anonima_uid?: string | null
           usuario_id?: string | null
           vehiculo_id?: string
           vence_en?: string
@@ -659,21 +763,27 @@ export type Database = {
         Row: {
           correo: string | null
           created_at: string
+          eliminado_en: string | null
           firebase_uid: string | null
+          foto_url: string | null
           id: string
           nombre_completo: string | null
         }
         Insert: {
           correo?: string | null
           created_at?: string
+          eliminado_en?: string | null
           firebase_uid?: string | null
+          foto_url?: string | null
           id?: string
           nombre_completo?: string | null
         }
         Update: {
           correo?: string | null
           created_at?: string
+          eliminado_en?: string | null
           firebase_uid?: string | null
+          foto_url?: string | null
           id?: string
           nombre_completo?: string | null
         }
@@ -753,7 +863,7 @@ export type Database = {
         Args: { p_asignacion_id: string; p_estado: string; p_rol: string }
         Returns: undefined
       }
-       actualizar_parqueadero: {
+      actualizar_parqueadero: {
         Args: {
           p_direccion: string
           p_latitud: number
@@ -762,6 +872,32 @@ export type Database = {
           p_parqueadero_id: string
         }
         Returns: undefined
+      }
+      asegurar_perfil: { Args: { p_nombre_completo?: string }; Returns: string }
+      calcular_monto_reserva: { Args: { p_reserva_id: string }; Returns: Json }
+      calificar_estancia: {
+        Args: {
+          p_comentario?: string
+          p_estancia_id: string
+          p_valoracion: number
+        }
+        Returns: string
+      }
+      cambiar_asignacion: {
+        Args: { p_asignacion_id: string; p_estado?: string; p_rol?: string }
+        Returns: undefined
+      }
+      cambiar_estado_servicio: {
+        Args: { p_estado: string; p_servicio_solicitado_id: string }
+        Returns: undefined
+      }
+      cancelar_reserva: {
+        Args: { p_reserva_id: string }
+        Returns: {
+          cancelada_en: string
+          estado: string
+          id: string
+        }[]
       }
       configurar_tipo_parqueadero: {
         Args: {
@@ -783,11 +919,194 @@ export type Database = {
         }
         Returns: string
       }
-      es_cuenta_con_registro: { Args: never; Returns: boolean }
-      es_propietario_de: { Args: { p_parqueadero_id: string }; Returns: boolean }
-      parqueaderos_del_personal: { Args: never; Returns: string[] }
-      usuario_actual_id: { Args: never; Returns: string }
+      crear_miembro_equipo: {
+        Args: {
+          p_correo: string
+          p_firebase_uid: string
+          p_nombre_completo: string
+          p_parqueadero_id: string
+          p_rol: string
+        }
+        Returns: string
+      }
+      crear_parqueadero: {
+        Args: {
+          p_direccion: string
+          p_latitud: number
+          p_longitud: number
+          p_nombre: string
+          p_tipos?: Json
+        }
+        Returns: string
+      }
+      crear_propietario_con_parqueadero: {
+        Args: {
+          p_administrador_usuario_id: string
+          p_correo: string
+          p_firebase_uid: string
+          p_nombre_completo: string
+          p_nombre_parqueadero: string
+        }
+        Returns: string
+      }
+      crear_reserva: {
+        Args: {
+          p_duracion_estimada_min: number
+          p_minutos_para_llegar?: number
+          p_parqueadero_id: string
+          p_vehiculo_id: string
+        }
+        Returns: Json
+      }
+      crear_reserva_invitada: {
+        Args: {
+          p_duracion_estimada_min: number
+          p_minutos_para_llegar?: number
+          p_parqueadero_id: string
+          p_placa: string
+          p_tipo_codigo: string
+        }
+        Returns: Json
+      }
+      cupos_disponibles: {
+        Args: { p_parqueadero_id: string }
+        Returns: {
+          capacidad: number
+          libres: number
+          ocupados: number
+          reservables_disponibles: number
+          reservados: number
+          tipo_codigo: string
+          tipo_nombre: string
+          tipo_vehiculo_id: string
+        }[]
+      }
+      eliminar_cuenta: { Args: never; Returns: string }
       es_administrador_plataforma: { Args: never; Returns: boolean }
+      es_cuenta_con_registro: { Args: never; Returns: boolean }
+      es_propietario_de: {
+        Args: { p_parqueadero_id: string }
+        Returns: boolean
+      }
+      es_sesion_de_estancia: {
+        Args: { p_estancia_id: string }
+        Returns: boolean
+      }
+      es_sesion_de_reserva: { Args: { p_reserva_id: string }; Returns: boolean }
+      escanear_qr_ingreso: { Args: { p_qr: string }; Returns: Json }
+      guardar_servicio: {
+        Args: {
+          p_activo?: boolean
+          p_duracion_estimada_min?: number
+          p_nombre: string
+          p_parqueadero_id: string
+          p_precio: number
+          p_servicio_id?: string
+        }
+        Returns: string
+      }
+      ingresar_con_codigo_manual: {
+        Args: { p_codigo: string; p_parqueadero_id: string }
+        Returns: Json
+      }
+      invitar_personal: {
+        Args: {
+          p_correo: string
+          p_nombre_completo: string
+          p_parqueadero_id: string
+          p_rol: string
+        }
+        Returns: string
+      }
+      obtener_codigo_manual_reserva: {
+        Args: { p_reserva_id: string }
+        Returns: string
+      }
+      obtener_codigo_retiro: {
+        Args: { p_estancia_id: string }
+        Returns: string
+      }
+      obtener_qr_reserva: { Args: { p_reserva_id: string }; Returns: string }
+      parqueaderos_del_personal: { Args: never; Returns: string[] }
+      parqueaderos_mapa: {
+        Args: never
+        Returns: {
+          calificacion_promedio: number
+          calificaciones_total: number
+          direccion: string
+          id: string
+          latitud: number
+          longitud: number
+          nombre: string
+          servicios: Json
+          tarifa_desde: number
+          tipos: Json
+        }[]
+      }
+      personal_del_parqueadero: {
+        Args: { p_parqueadero_id: string }
+        Returns: {
+          asignacion_id: string
+          correo: string
+          estado: string
+          nombre_completo: string
+          pendiente_activacion: boolean
+          rol: string
+          usuario_id: string
+        }[]
+      }
+      quitar_vehiculo: { Args: { p_vehiculo_id: string }; Returns: undefined }
+      registrar_calificacion: {
+        Args: {
+          p_comentario?: string
+          p_estancia_id: string
+          p_valoracion: number
+        }
+        Returns: undefined
+      }
+      registrar_ingreso_sin_reserva: {
+        Args: {
+          p_numero_ficha?: string
+          p_parqueadero_id: string
+          p_placa?: string
+          p_tipo_codigo: string
+        }
+        Returns: Json
+      }
+      registrar_resultado_pago: {
+        Args: {
+          p_estado: string
+          p_evento_id: string
+          p_intencion: string
+          p_marca?: string
+          p_moneda: string
+          p_monto: number
+          p_proveedor: string
+          p_referencia: string
+          p_reserva_id: string
+          p_ultimos4?: string
+        }
+        Returns: Json
+      }
+      registrar_vehiculo: {
+        Args: { p_placa?: string; p_tipo_codigo: string }
+        Returns: Json
+      }
+      reserva_tolerancia_vencimiento: { Args: never; Returns: string }
+      reservas_vencer: { Args: never; Returns: number }
+      solicitar_servicio: {
+        Args: {
+          p_estancia_id?: string
+          p_reserva_id?: string
+          p_servicio_id: string
+        }
+        Returns: string
+      }
+      usuario_actual_id: { Args: never; Returns: string }
+      validar_codigo_retiro: {
+        Args: { p_codigo: string; p_estancia_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

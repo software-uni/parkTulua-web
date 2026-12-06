@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { cn } from '../../../core/lib/cn';
 
 interface Props {
     tipo: 'cargando' | 'error' | 'vacio';
@@ -47,10 +48,22 @@ export function EstadoSeccion({ tipo, titulo, descripcion, onReintentar }: Props
     );
 }
 
-export function Tarjeta({ children, className = '' }: { children: ReactNode; className?: string }) {
+export function Tarjeta({
+    children,
+    className = '',
+    compacta = false,
+}: {
+    children: ReactNode;
+    className?: string;
+    compacta?: boolean;
+}) {
     return (
         <section
-            className={`rounded-card border border-neutro-300 bg-neutro-0 p-5 shadow-card ${className}`}
+            className={cn(
+                'rounded-card border border-borde-suave bg-neutro-0 p-6 shadow-none',
+                compacta && 'min-w-0',
+                className,
+            )}
         >
             {children}
         </section>

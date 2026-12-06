@@ -83,11 +83,33 @@ export async function obtenerIngresos(parqueaderoId: string): Promise<Ingresos> 
 
     let hoy = 0;
     let ayer = 0;
+    const ahora = new Date();
+    const ingresosPorHora = new Map<number, number>();
     for (const pago of data) {
-        if (new Date(pago.created_at) >= inicioHoy) hoy += Number(pago.monto);
-        else ayer += Number(pago.monto);
+        const fecha = new Date(pago.created_at);
+        const monto = Number(pago.monto);
+        if (fecha >= inicioHoy) {
+            hoy += monto;
+            if (fecha <= ahora) {
+                const hora = fecha.getHours();
+                ingresosPorHora.set(hora, (ingresosPorHora.get(hora) ?? 0) + monto);
+            }
+        } else {
+            ayer += monto;
+        }
     }
-    return { hoy, ayer };
+
+    const horasConIngresos = [...ingresosPorHora.keys()];
+    const horaInicial = horasConIngresos.length > 0 ? Math.min(6, ...horasConIngresos) : 6;
+    const serieIngresosHoy =
+        horasConIngresos.length === 0
+            ? [0, 0]
+            : Array.from(
+                  { length: ahora.getHours() - horaInicial + 1 },
+                  (_, indice) => ingresosPorHora.get(horaInicial + indice) ?? 0,
+              );
+
+    return { hoy, ayer, serieIngresosHoy };
 }
 
 function estadoDeReserva(estado: string, estaDentro: boolean): EstadoReservaHoy {
@@ -116,7 +138,7 @@ export async function listarReservasHoy(parqueaderoId: string): Promise<ReservaH
             .order('created_at', { ascending: true }),
         supabase
             .from('estancia')
-            .select('reserva_id')
+            .select('id, reserva_id')
             .eq('parqueadero_id', parqueaderoId)
             .eq('estado', 'en_curso')
             .not('reserva_id', 'is', null),
@@ -126,14 +148,18 @@ export async function listarReservasHoy(parqueaderoId: string): Promise<ReservaH
     if (reservas.error) throw fallo(reservas.error, mensaje);
     if (estancias.error) throw fallo(estancias.error, mensaje);
 
-    const dentro = new Set(estancias.data.map((fila) => fila.reserva_id));
+    const estanciaPorReserva = new Map<string, string>();
+    for (const estancia of estancias.data) {
+        if (estancia.reserva_id) estanciaPorReserva.set(estancia.reserva_id, estancia.id);
+    }
 
     return reservas.data.map((fila) => ({
         id: fila.id,
+        estanciaId: estanciaPorReserva.get(fila.id) ?? null,
         hora: fila.created_at,
         placa: fila.vehiculo?.placa ?? null,
         tipo: fila.vehiculo?.tipo_vehiculo?.nombre ?? 'Vehículo',
-        estado: estadoDeReserva(fila.estado, dentro.has(fila.id)),
+        estado: estadoDeReserva(fila.estado, estanciaPorReserva.has(fila.id)),
     }));
 }
 
@@ -147,7 +173,7 @@ export async function listarPagosRecientes(
     const { data, error } = await supabase
         .from('pago')
         .select(
-            `id, estado, monto, created_at, referencia_externa,
+            `id, estado, monto, created_at, referencia_externa, proveedor, medio_marca, medio_ultimos4,
        reserva:reserva!pago_reserva_coherente ( vehiculo ( placa ) ),
        estancia:estancia!pago_estancia_coherente ( vehiculo ( placa ) )`,
         )
@@ -164,5 +190,8 @@ export async function listarPagosRecientes(
         fecha: fila.created_at,
         estado: (ESTADOS_PAGO.includes(fila.estado) ? fila.estado : 'pendiente') as EstadoPago,
         monto: Number(fila.monto),
+        proveedor: fila.proveedor,
+        medioMarca: fila.medio_marca,
+        medioUltimos4: fila.medio_ultimos4,
     }));
 }

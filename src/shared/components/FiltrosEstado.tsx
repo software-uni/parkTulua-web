@@ -1,22 +1,28 @@
-import { cn } from '../../../core/lib/cn';
-import type { FiltroEstado } from '../types/usuario.types';
+import { cn } from '../../core/lib/cn';
 
-interface Props {
-  valor: FiltroEstado;
-  onChange: (valor: FiltroEstado) => void;
-  conteos: Record<FiltroEstado, number>;
+export interface OpcionFiltro<T extends string> {
+  valor: T;
+  etiqueta: string;
 }
 
-const OPCIONES: ReadonlyArray<{ valor: FiltroEstado; etiqueta: string }> = [
-  { valor: 'todos', etiqueta: 'Todos' },
-  { valor: 'activo', etiqueta: 'Activos' },
-  { valor: 'inactivo', etiqueta: 'Inactivos' },
-];
+interface Props<T extends string> {
+  valor: T;
+  onChange: (valor: T) => void;
+  opciones: ReadonlyArray<OpcionFiltro<T>>;
+  conteos: Record<T, number>;
+  etiquetaGrupo?: string;
+}
 
-export function FiltrosEstado({ valor, onChange, conteos }: Props) {
+export function FiltrosEstado<T extends string>({
+  valor,
+  onChange,
+  opciones,
+  conteos,
+  etiquetaGrupo = 'Filtrar por estado',
+}: Props<T>) {
   return (
-    <div role="group" aria-label="Filtrar por estado" className="flex gap-2">
-      {OPCIONES.map((opcion) => {
+    <div role="group" aria-label={etiquetaGrupo} className="flex gap-2">
+      {opciones.map((opcion) => {
         const activo = opcion.valor === valor;
         return (
           <button

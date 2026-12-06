@@ -1,12 +1,19 @@
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Plus } from 'lucide-react';
-import { EstadoVacio } from '../components/EstadoVacio';
-import { FiltrosEstado } from '../components/FiltrosEstado';
+import { EstadoVacio } from '../../../core/components/EstadoVacio';
+import { FiltrosEstado, type OpcionFiltro } from '../../../shared/components/FiltrosEstado';
+import { useAuth } from '../../auth/hooks/useAuth';
 import { UsuariosTabla } from '../components/UsuariosTabla';
 import { useAsignaciones, useContextoAdmin } from '../hooks/useUsuarios';
-import type { FiltroEstado } from '../types/usuario.types';
+import type { FiltroEstado } from '../../../core/types/filtroEstado';
 import { mensajeDeError } from '../../../core/lib/mensajeDeError';
+
+const OPCIONES_FILTRO: ReadonlyArray<OpcionFiltro<FiltroEstado>> = [
+  { valor: 'todos', etiqueta: 'Todos' },
+  { valor: 'activo', etiqueta: 'Activos' },
+  { valor: 'inactivo', etiqueta: 'Inactivos' },
+];
 
 interface AvisoCreacion {
   nombre: string;
@@ -34,8 +41,11 @@ function leerAvisoEdicion(estado: unknown): string | null {
 
 export function UsuariosListaPage() {
   const location = useLocation();
-  const contexto = useContextoAdmin();
-  const asignaciones = useAsignaciones(contexto.data?.parqueaderoId);
+  const { access } = useAuth();
+  const parqueaderoId = access?.activa.parqueaderoId;
+  const asignacionId = access?.activa.id;
+  const contexto = useContextoAdmin(parqueaderoId, asignacionId);
+  const asignaciones = useAsignaciones(parqueaderoId);
   const [filtro, setFiltro] = useState<FiltroEstado>('todos');
   const [avisoCerrado, setAvisoCerrado] = useState(false);
   const aviso = avisoCerrado ? null : leerAviso(location.state);
@@ -148,7 +158,7 @@ export function UsuariosListaPage() {
         </div>
       )}
 
-      <FiltrosEstado valor={filtro} onChange={setFiltro} conteos={conteos} />
+       <FiltrosEstado valor={filtro} onChange={setFiltro} opciones={OPCIONES_FILTRO} conteos={conteos} />
       {renderContenido()}
     </section>
   );
