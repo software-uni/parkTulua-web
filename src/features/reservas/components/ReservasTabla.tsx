@@ -1,17 +1,15 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
-import { cn } from '../../../core/lib/cn';
 import { formatearHora } from '../../../core/lib/formatear';
-import type { EstadoReserva, Reserva } from '../types/reserva.types';
-
-const ESTADOS: Record<EstadoReserva, { etiqueta: string; estilo: string }> = {
-  dentro: { etiqueta: 'Dentro', estilo: 'bg-marca-claro text-marca-oscuro' },
-  por_llegar: { etiqueta: 'Por llegar', estilo: 'bg-estado-poca-bg text-estado-poca-texto' },
-  finalizada: { etiqueta: 'Finalizada', estilo: 'bg-neutro-100 text-neutro-600' },
-  cancelada: { etiqueta: 'Cancelada', estilo: 'bg-neutro-100 text-neutro-600' },
-  vencida: { etiqueta: 'Vencida', estilo: 'bg-neutro-100 text-neutro-600' },
-};
+import type { Reserva } from '../types/reserva.types';
+import { DetalleReserva } from './DetalleReserva';
+import { EstadoReservaChip } from './EstadoReservaChip';
 
 export function ReservasTabla({ reservas }: { reservas: Reserva[] }) {
+  const [seleccionadaId, setSeleccionadaId] = useState<string | null>(null);
+  // Se guarda el id para que el detalle muestre los datos nuevos en cada refresco.
+  const seleccionada = reservas.find((r) => r.id === seleccionadaId) ?? null;
+
   return (
     <div className="overflow-x-auto rounded-card border border-borde-suave bg-neutro-0 p-6">
       <table className="w-full min-w-[640px] border-collapse text-left">
@@ -39,30 +37,33 @@ export function ReservasTabla({ reservas }: { reservas: Reserva[] }) {
                 <p className="text-xs text-neutro-600">{reserva.tipoVehiculo}</p>
               </td>
               <td>
-                <span
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-chip px-2.5 py-1 text-xs font-semibold',
-                    ESTADOS[reserva.estado].estilo,
-                  )}
-                >
-                  <span aria-hidden="true" className="size-1.5 rounded-chip bg-current" />
-                  {ESTADOS[reserva.estado].etiqueta}
-                </span>
+                <EstadoReservaChip estado={reserva.estado} />
               </td>
               <td className="text-right">
-                {reserva.estado === 'dentro' && (
+                {reserva.estado === 'dentro' ? (
                   <Link
                     to={`/verificar-retiro?estancia=${reserva.estanciaId}`}
                     className="inline-block rounded-btn bg-marca-claro px-4 py-2 text-sm font-semibold text-marca-primario hover:bg-marca-claro/70"
                   >
                     Verificar retiro
                   </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setSeleccionadaId(reserva.id)}
+                    aria-label={`Ver detalle de ${reserva.placa ?? 'vehículo sin placa'}`}
+                    className="rounded-btn border border-neutro-300 px-4 py-2 text-sm font-medium text-neutro-900 hover:bg-neutro-100"
+                  >
+                    Ver detalle
+                  </button>
                 )}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+
+      <DetalleReserva reserva={seleccionada} onCerrar={() => setSeleccionadaId(null)} />
     </div>
   );
 }

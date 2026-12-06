@@ -30,6 +30,7 @@ import { parqueaderoRoutes } from "./features/parqueadero/routes";
 import { pagosRoutes } from "./features/pagos/routes";
 import { qrEntradaRoutes } from "./features/qrEntrada/routes";
 import { reservasRoutes } from "./features/reservas/routes";
+import { retiroRoutes } from "./features/retiro/routes"; 
 import { Toaster } from "sonner";
 
 const queryClient = new QueryClient();
@@ -41,13 +42,16 @@ const CrearPropietarioPage = lazy(
 
 // Usuarios viene de su propia feature (F-7). El resto son marcadores hasta su historia.
 const rutasOperacion: RouteObject[] = [
-  reservasRoutes, // nuevo: la pantalla real
+  reservasRoutes,
+  retiroRoutes,
+   // nuevo: la pantalla real
   serviciosEnCursoRoutes,
   ...pagosRoutes,
   ...OPERACION.filter(
     ({ to }) =>
       to !== "/" &&
-      to !== "/reservas" && // nuevo: sin pantalla de relleno
+      to !== "/reservas" && 
+      to !== "/verificar-retiro" &&
       to !== "/servicios" &&
       to !== "/pagos",
   ).map(({ to }) => ({
