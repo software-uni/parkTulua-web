@@ -21,6 +21,7 @@ export function useConfirmarSalida() {
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ['retiro'] });
       void queryClient.invalidateQueries({ queryKey: ['reservas'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
   });
 }

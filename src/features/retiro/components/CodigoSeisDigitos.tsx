@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { cn } from '../../../core/lib/cn';
 import { LONGITUD_CODIGO } from '../lib/mensajesRetiro';
 
@@ -7,11 +7,22 @@ interface Props {
   onChange: (valor: string) => void;
   deshabilitado?: boolean;
   conError?: boolean;
+  focoToken?: number;
 }
 
 /** Seis casillas como en el diseño; por debajo hay un solo campo real para escribir o pegar. */
-export function CodigoSeisDigitos({ valor, onChange, deshabilitado, conError }: Props) {
+export function CodigoSeisDigitos({
+  valor,
+  onChange,
+  deshabilitado,
+  conError,
+  focoToken = 0,
+}: Props) {
   const entrada = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (focoToken > 0) entrada.current?.focus();
+  }, [focoToken]);
 
   return (
     <div
@@ -35,7 +46,7 @@ export function CodigoSeisDigitos({ valor, onChange, deshabilitado, conError }: 
           key={i}
           aria-hidden="true"
           className={cn(
-            'flex h-[54px] w-[46px] items-center justify-center rounded-btn border text-[22px] font-bold text-marca-primario',
+            'flex h-[54px] min-w-0 flex-1 items-center justify-center rounded-btn border text-[22px] font-bold text-marca-primario',
             valor[i] ? 'border-[1.5px] border-acento bg-neutro-0' : 'border-borde-suave bg-fondo-app',
             conError && 'border-estado-lleno',
           )}

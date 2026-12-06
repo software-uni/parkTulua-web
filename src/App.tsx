@@ -31,6 +31,7 @@ import { pagosRoutes } from "./features/pagos/routes";
 import { qrEntradaRoutes } from "./features/qrEntrada/routes";
 import { reservasRoutes } from "./features/reservas/routes";
 import { retiroRoutes } from "./features/retiro/routes"; 
+import { ingresoRoutes } from "./features/ingreso/routes";
 import { Toaster } from "sonner";
 
 const queryClient = new QueryClient();
@@ -44,6 +45,7 @@ const CrearPropietarioPage = lazy(
 const rutasOperacion: RouteObject[] = [
   reservasRoutes,
   retiroRoutes,
+  ingresoRoutes, 
    // nuevo: la pantalla real
   serviciosEnCursoRoutes,
   ...pagosRoutes,
@@ -51,9 +53,11 @@ const rutasOperacion: RouteObject[] = [
     ({ to }) =>
       to !== "/" &&
       to !== "/reservas" && 
+      to !== "/ingreso" &&
       to !== "/verificar-retiro" &&
       to !== "/servicios" &&
       to !== "/pagos",
+      
   ).map(({ to }) => ({
     path: to,
     element: <PlaceholderPage />,

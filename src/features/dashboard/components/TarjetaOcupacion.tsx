@@ -1,9 +1,10 @@
 import type { Ocupacion } from '../types/dashboard.types';
 
-const RADIO = 46;
+const RADIO = 49;
 const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
 
-export function TarjetaOcupacion({ ocupacion }: { ocupacion: Ocupacion }) {
+export function TarjetaOcupacion(props: { ocupacion: Ocupacion; horaPico?: string | null }) {
+    const { ocupacion } = props;
     const { porcentaje, libres, capacidad, porTipo } = ocupacion;
 
     if (capacidad === 0) {
@@ -15,36 +16,43 @@ export function TarjetaOcupacion({ ocupacion }: { ocupacion: Ocupacion }) {
     }
 
     return (
-        <div className="flex items-center gap-5">
-            <div className="relative size-[112px] shrink-0">
+        <div className="flex h-full items-center gap-6">
+            <div className="relative h-[116px] w-[116px] shrink-0">
                 <svg
                     viewBox="0 0 120 120"
                     role="img"
                     aria-label={`Ocupación: ${porcentaje} %`}
                     className="size-full -rotate-90"
                 >
-                    <circle cx="60" cy="60" r={RADIO} fill="none" strokeWidth="12" className="stroke-marca-claro" />
                     <circle
                         cx="60"
                         cy="60"
                         r={RADIO}
                         fill="none"
+                        stroke="var(--color-marca-claro)"
+                        strokeWidth="12"
+                    />
+                    <circle
+                        cx="60"
+                        cy="60"
+                        r={RADIO}
+                        fill="none"
+                        stroke="var(--color-marca-primario)"
                         strokeWidth="12"
                         strokeLinecap="round"
                         strokeDasharray={`${(CIRCUNFERENCIA * porcentaje) / 100} ${CIRCUNFERENCIA}`}
-                        className="stroke-marca-primario"
                     />
                 </svg>
-                <span className="absolute inset-0 flex items-center justify-center text-xl font-bold text-neutro-900">
-          {porcentaje} %
-        </span>
+                <span className="absolute inset-0 flex items-center justify-center text-[26px] font-bold text-neutro-900">
+                    {porcentaje} %
+                </span>
             </div>
-            <div className="min-w-0 flex-1">
-                <p className="text-[13px] text-neutro-600">Ocupación</p>
-                <p className="text-[15px] font-semibold text-neutro-900">
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <p className="text-sm text-neutro-600">Ocupación</p>
+                <p className="text-base font-semibold text-neutro-900">
                     {100 - porcentaje} % disponible · {libres} {libres === 1 ? 'cupo' : 'cupos'}
                 </p>
-                <ul className="mt-2 flex flex-col gap-0.5 text-xs text-neutro-600">
+                <ul className="text-[13px] text-neutro-600">
                     {porTipo.map((tipo) => (
                         <li key={tipo.tipoId}>
                             {tipo.nombre}: {tipo.ocupados}/{tipo.capacidad}

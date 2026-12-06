@@ -6,6 +6,7 @@ import {
   List,
   MapPin,
   QrCode,
+  ScanLine,
   ShieldCheck,
   SlidersHorizontal,
   User,
@@ -27,6 +28,7 @@ export const OPERACION: NavItem[] = [
   { to: '/reservas', label: 'Reservas', icon: CalendarDays },
   { to: '/servicios', label: 'Servicios en curso', icon: Clock },
   { to: '/verificar-retiro', label: 'Verificar retiro', icon: ShieldCheck },
+  { to: '/ingreso', label: 'Registrar ingreso', icon: ScanLine },
   { to: '/pagos', label: 'Pagos', icon: CreditCard },
 ]
 

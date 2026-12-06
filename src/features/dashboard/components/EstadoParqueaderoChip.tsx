@@ -18,12 +18,12 @@ export function EstadoParqueaderoChip({ nivel }: { nivel: NivelEstadoParqueadero
     return (
         <span
             className={cn(
-                'inline-flex items-center gap-2 rounded-chip px-3 py-1.5 text-xs font-semibold',
+                'inline-flex items-center gap-2 rounded-chip px-3 py-2 text-xs font-medium',
                 estilo.chip,
             )}
         >
-      <span aria-hidden="true" className={cn('size-1.5 rounded-chip', estilo.punto)} />
-      Estado del parqueadero: {ETIQUETA_NIVEL_PARQUEADERO[nivel]}
-    </span>
+            <span aria-hidden="true" className={cn('size-2 rounded-chip', estilo.punto)} />
+            Estado del parqueadero: {ETIQUETA_NIVEL_PARQUEADERO[nivel]}
+        </span>
     );
 }

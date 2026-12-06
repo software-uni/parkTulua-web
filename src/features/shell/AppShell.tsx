@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { LoaderCircle, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useAuth } from '../auth/hooks/useAuth'
 import { ADMINISTRACION, OPERACION, visiblePara, type NavItem } from './navigation'
@@ -64,6 +64,7 @@ function Seccion({
 
 export default function AppShell() {
   const { access, signOut } = useAuth()
+  const { pathname } = useLocation()
   const [menuAbierto, setMenuAbierto] = useState(false)
   const [colapsado, setColapsado] = useState(false)
   const [saliendo, setSaliendo] = useState(false)
@@ -181,11 +182,11 @@ export default function AppShell() {
           >
             <Menu className="size-5" />
           </button>
-          <p className="text-sm font-medium text-[#6b7088]">{parqueaderoNombre}</p>
+          {pathname !== '/' && <p className="text-sm font-medium text-[#6b7088]">{parqueaderoNombre}</p>}
         </div>
       </header>
 
-      <main className="px-4 pb-10 pt-4 sm:px-8 lg:px-10">
+      <main className={pathname === '/' ? 'w-full px-6 py-6 lg:px-8' : 'px-4 pb-10 pt-4 sm:px-8 lg:px-10'}>
           <BarraConexion />
         <Outlet />
       </main>

@@ -11,6 +11,13 @@ const FECHA_HORA = new Intl.DateTimeFormat('es-CO', {
     minute: '2-digit',
     hour12: true,
 });
+const FECHA_HORA_CORTA = new Intl.DateTimeFormat('es-CO', {
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+});
 
 /** 486000 → «$ 486.000» */
 export function formatearPesos(valor: number): string {
@@ -25,6 +32,19 @@ export function formatearHora(iso: string): string {
 /** ISO → «30 sept, 10:12 a. m.» */
 export function formatearFechaHora(iso: string): string {
     return FECHA_HORA.format(new Date(iso));
+}
+
+/** ISO → «30 sep · 10:12 a. m.» */
+export function formatearFechaHoraCorta(iso: string): string {
+    const partes = FECHA_HORA_CORTA.formatToParts(new Date(iso));
+    const valor = (tipo: Intl.DateTimeFormatPartTypes) =>
+        partes.find((parte) => parte.type === tipo)?.value ?? '';
+    const mes = valor('month') === 'sept' ? 'sep' : valor('month');
+
+    return `${valor('day')} ${mes} · ${valor('hour')}:${valor('minute')} ${valor('dayPeriod')}`.replace(
+        /\u202f/g,
+        ' ',
+    );
 }
 
 /** Inicio (00:00 local) del día que está `desfase` días de hoy: 0 = hoy, -1 = ayer, 1 = mañana. */
