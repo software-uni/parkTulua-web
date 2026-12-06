@@ -28,6 +28,7 @@ import { catalogoRoutes } from "./features/catalogo/routes";
 import { serviciosEnCursoRoutes } from "./features/serviciosEnCurso/routes";
 import { parqueaderoRoutes } from "./features/parqueadero/routes";
 import { pagosRoutes } from "./features/pagos/routes";
+import { qrEntradaRoutes } from "./features/qrEntrada/routes";
 import { Toaster } from "sonner";
 
 const queryClient = new QueryClient();
@@ -54,11 +55,13 @@ const rutasGestion: RouteObject[] = [usuariosRoutes, ...parqueaderoRoutes];
 // Catálogo, QR y Configuración: todos los roles del personal.
 const rutasAdministracion: RouteObject[] = [
   catalogoRoutes,
+  qrEntradaRoutes,
   configuracionRoutes,
   ...ADMINISTRACION.filter(
     ({ to }) =>
       to !== "/usuarios" &&
       to !== "/catalogo" &&
+      to !== "/qr" &&
       to !== "/configuracion" &&
       to !== "/perfil",
   ).map(({ to }) => ({
