@@ -7,6 +7,7 @@ import { mensajeDeError } from '../../../core/lib/mensajeDeError';
 import { useAuth } from '../../auth';
 import { EstadoVacio } from '../../../shared/components/EstadoVacio';
 import { InterruptorAcceso } from '../components/InterruptorAcceso';
+import { PermisosMatriz } from '../components/PermisosMatriz';
 import { PermisosReferencia } from '../components/PermisosReferencia';
 import { RolSelector } from '../components/RolSelector';
 import { UsuarioAvatar } from '../components/UsuarioAvatar';
@@ -15,10 +16,12 @@ import {
     editarAsignacionSchema,
     type EditarAsignacionFormValues,
 } from '../types/editarAsignacion.schema';
+import { PERMISOS_PERSONALIZADO_INICIAL } from '../types/permisos.types';
 import {
     ETIQUETA_ROL,
     UsuariosApiError,
     type AsignacionConUsuario,
+    type RolAsignable,
 } from '../types/usuario.types';
 import type { ReactNode } from 'react';
 
@@ -95,9 +98,9 @@ export function EditarAsignacionPage() {
 }
 
 function FormularioAsignacion({
-    asignacion,
-    parqueaderoId,
-}: {
+                                  asignacion,
+                                  parqueaderoId,
+                              }: {
     asignacion: AsignacionConUsuario;
     parqueaderoId: string;
 }) {
@@ -105,8 +108,8 @@ function FormularioAsignacion({
     const actualizar = useActualizarAsignacion();
     const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
 
-    // El propietario ya se descartó arriba, así que el rol actual es operador o supervisor.
-    const rolActual = asignacion.rol === 'supervisor' ? 'supervisor' : 'operador';
+    // El propietario ya se descartó arriba, así que el rol actual es operador, supervisor o personalizado.
+    const rolActual: RolAsignable = asignacion.rol === 'propietario' ? 'operador' : asignacion.rol;
 
     const {
         control,
@@ -115,7 +118,11 @@ function FormularioAsignacion({
         formState: { errors, isDirty },
     } = useForm<EditarAsignacionFormValues>({
         resolver: zodResolver(editarAsignacionSchema),
-        defaultValues: { rol: rolActual, activo: asignacion.estado === 'activo' },
+        defaultValues: {
+            rol: rolActual,
+            activo: asignacion.estado === 'activo',
+            permisos: { ...(asignacion.permisos ?? PERMISOS_PERSONALIZADO_INICIAL) },
+        },
     });
     const rolElegido = useWatch({ control, name: 'rol' });
 
@@ -127,6 +134,7 @@ function FormularioAsignacion({
                 asignacionId: asignacion.id,
                 rol: valores.rol,
                 estado: valores.activo ? 'activo' : 'inactivo',
+                permisos: valores.rol === 'personalizado' ? valores.permisos : undefined,
             });
             navigate('..', { state: { avisoEdicion: { nombre: asignacion.nombreCompleto } } });
         } catch (error) {
@@ -139,6 +147,7 @@ function FormularioAsignacion({
     });
 
     const ocupado = actualizar.isPending;
+    const esPersonalizado = rolElegido === 'personalizado';
 
     return (
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
@@ -175,9 +184,32 @@ function FormularioAsignacion({
 
             <Tarjeta
                 titulo="3 · Permisos"
-                subtitulo={`Estos son los permisos habituales del rol ${ETIQUETA_ROL[rolElegido]}. Son de referencia: por ahora no se editan uno a uno.`}
+                subtitulo={
+                    esPersonalizado
+                        ? 'Elige qué puede hacer en cada módulo. Aplica solo a este parqueadero.'
+                        : `Estos son los permisos habituales del rol ${ETIQUETA_ROL[rolElegido]}. Son de referencia: para ajustarlos uno a uno elige el rol Personalizado.`
+                }
             >
-                <PermisosReferencia rol={rolElegido} />
+                {esPersonalizado ? (
+                    <Controller
+                        control={control}
+                        name="permisos"
+                        render={({ field }) => (
+                            <PermisosMatriz
+                                valor={field.value}
+                                onChange={field.onChange}
+                                disabled={ocupado}
+                            />
+                        )}
+                    />
+                ) : (
+                    <PermisosReferencia rol={rolElegido} />
+                )}
+                {errors.permisos?.message && (
+                    <p role="alert" className="text-sm text-estado-lleno-texto">
+                        {errors.permisos.message}
+                    </p>
+                )}
                 <p className="text-[13px] text-neutro-600 mt-4">
                     Recuerda: la seguridad real la imponen las reglas de la base de datos, no esta pantalla.
                 </p>

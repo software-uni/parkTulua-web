@@ -1,14 +1,15 @@
 import type { Database } from '../../../core/types/database';
+import type { PermisosPersonalizados } from './permisos.types';
 export type { FiltroEstado } from '../../../core/types/filtroEstado';
 
 type AsignacionRow = Database['public']['Tables']['asignacion_parqueadero']['Row'];
 
-/** Roles válidos hoy en el esquema (CHECK de asignacion_parqueadero). "Personalizado" depende de D-ER3-12 (UNI-15). */
-export const ROLES_PERSONAL = ['propietario', 'operador', 'supervisor'] as const;
+/** Roles válidos en el esquema (CHECK de asignacion_parqueadero). «Personalizado» lleva permisos propios en PERMISO_MODULO. */
+export const ROLES_PERSONAL = ['propietario', 'operador', 'supervisor', 'personalizado'] as const;
 export type RolPersonal = (typeof ROLES_PERSONAL)[number];
 
 /** Roles que el propietario puede asignar al crear un usuario. El propietario no se crea desde aquí. */
-export const ROLES_ASIGNABLES = ['operador', 'supervisor'] as const;
+export const ROLES_ASIGNABLES = ['operador', 'supervisor', 'personalizado'] as const;
 export type RolAsignable = (typeof ROLES_ASIGNABLES)[number];
 
 export const ESTADOS_ASIGNACION = ['activo', 'inactivo'] as const;
@@ -23,6 +24,8 @@ export interface AsignacionConUsuario {
   creadoEn: string;
   nombreCompleto: string;
   correo: string;
+  /** Solo viene cargado (por obtenerAsignacion) cuando el rol es personalizado. */
+  permisos?: PermisosPersonalizados;
 }
 
 export interface ContextoAdmin {
@@ -37,6 +40,8 @@ export interface NuevoUsuarioInput {
   nombreCompleto: string;
   correo: string;
   rol: RolAsignable;
+  /** Obligatorio si el rol es personalizado; se ignora en los demás. */
+  permisos?: PermisosPersonalizados;
 }
 
 export interface ActualizarAsignacionInput {
@@ -44,6 +49,8 @@ export interface ActualizarAsignacionInput {
   asignacionId: string;
   rol: RolAsignable;
   estado: EstadoAsignacion;
+  /** Obligatorio si el rol es personalizado; se ignora en los demás. */
+  permisos?: PermisosPersonalizados;
 }
 
 export interface NuevoUsuarioResultado {
@@ -56,6 +63,7 @@ export const ETIQUETA_ROL: Record<RolPersonal, string> = {
   propietario: 'Propietario',
   operador: 'Operador',
   supervisor: 'Supervisor',
+  personalizado: 'Personalizado',
 };
 
 export const ETIQUETA_ESTADO: Record<EstadoAsignacion, string> = {
@@ -66,6 +74,7 @@ export const ETIQUETA_ESTADO: Record<EstadoAsignacion, string> = {
 export const DESCRIPCION_ROL: Record<RolAsignable, string> = {
   operador: 'Gestiona el día a día: reservas, servicios y retiros.',
   supervisor: 'Además consulta pagos, usuarios y perfil.',
+  personalizado: 'Eliges tú cada permiso, uno por uno.',
 };
 
 export function esRolPersonal(valor: string): valor is RolPersonal {
@@ -77,12 +86,12 @@ export function esEstadoAsignacion(valor: string): valor is EstadoAsignacion {
 }
 
 export type UsuariosErrorCode =
-  | 'sin_parqueadero'
-  | 'sin_permiso'
-  | 'asignacion_duplicada'
-  | 'datos_invalidos'
-  | 'desconocido'
-  | 'propietario_no_editable';
+    | 'sin_parqueadero'
+    | 'sin_permiso'
+    | 'asignacion_duplicada'
+    | 'datos_invalidos'
+    | 'desconocido'
+    | 'propietario_no_editable';
 
 
 export class UsuariosApiError extends Error {
